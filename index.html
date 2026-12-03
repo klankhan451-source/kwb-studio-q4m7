@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KDP Wrap & Bleed Studio — Exact KDP Wrap Covers, Print-Ready PDF</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; background:#0f172a; color:#e2e8f0; }
+  header { background:linear-gradient(135deg,#7c2d12,#b45309); padding:22px 16px; text-align:center; }
+  header h1 { font-size:26px; color:#fff; }
+  header p { color:#fde68a; font-size:14px; margin-top:4px; }
+  .layout { display:flex; gap:18px; max-width:1240px; margin:0 auto; padding:18px; align-items:flex-start; }
+  @media (max-width:900px){ .layout{flex-direction:column;} .panel{width:100% !important;} }
+  .panel { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:18px; }
+  .controls { width:340px; flex:none; }
+  .stage { flex:1; min-width:0; }
+  label { display:block; font-size:12px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:#94a3b8; margin:14px 0 5px; }
+  label:first-child { margin-top:0; }
+  input[type=text], input[type=number], select, textarea { width:100%; background:#0f172a; border:1px solid #475569; color:#f1f5f9; border-radius:8px; padding:9px 10px; font-size:15px; }
+  textarea { min-height:74px; resize:vertical; }
+  .row { display:flex; gap:10px; } .row > div { flex:1; }
+  input[type=color] { width:100%; height:38px; background:#0f172a; border:1px solid #475569; border-radius:8px; padding:2px; }
+  input[type=file] { width:100%; color:#cbd5e1; font-size:13px; }
+  .check { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:14px; color:#cbd5e1; text-transform:none; letter-spacing:0; font-weight:400; }
+  .check input { width:17px; height:17px; }
+  .results { background:#0f172a; border:1px solid #b45309; border-radius:10px; padding:14px; margin-bottom:14px; }
+  .results h2 { font-size:15px; color:#fbbf24; margin-bottom:8px; }
+  .results table { width:100%; border-collapse:collapse; font-size:14px; }
+  .results td { padding:4px 2px; color:#cbd5e1; } .results td:last-child { text-align:right; font-weight:700; color:#fff; }
+  .warn { background:#7f1d1d; color:#fecaca; border-radius:8px; padding:9px 12px; font-size:13.5px; margin-top:10px; display:none; }
+  .note { background:#713f12; color:#fde68a; border-radius:8px; padding:9px 12px; font-size:13.5px; margin-top:10px; display:none; }
+  canvas#preview { width:100%; background:#fff; border-radius:8px; display:block; }
+  .btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  button { background:#d97706; color:#fff; border:0; font-weight:800; font-size:15px; padding:13px 20px; border-radius:9px; cursor:pointer; }
+  button:hover { background:#f59e0b; }
+  button.secondary { background:#334155; } button.secondary:hover { background:#475569; }
+  .hint { font-size:12.5px; color:#94a3b8; margin-top:8px; line-height:1.5; }
+  footer { text-align:center; color:#64748b; font-size:12.5px; padding:16px; }
+</style>
+</head>
+<body>
+
+<div id="lock" style="position:fixed;inset:0;background:#0f172a;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;">
+  <div style="background:#1e293b;border:1px solid #b45309;border-radius:14px;max-width:420px;width:100%;padding:28px 24px;text-align:center;">
+    <div style="font-size:34px;">📚</div>
+    <h2 style="color:#fff;font-size:21px;margin:8px 0 6px;">KDP Wrap &amp; Bleed Studio</h2>
+    <p style="color:#cbd5e1;font-size:14px;line-height:1.55;">Enter the name and license code from your purchase to unlock the studio. Your code stays saved on this device.</p>
+    <input id="lock-name" type="text" placeholder="Your name" autocomplete="name" style="margin-top:16px;">
+    <input id="lock-code" type="text" placeholder="License code (KWB-XXXXXX)" autocomplete="off" style="text-transform:uppercase;margin-top:10px;">
+    <div id="lock-msg" style="min-height:20px;font-size:13.5px;margin-top:10px;color:#fca5a5;"></div>
+    <button id="lock-btn" style="width:100%;margin-top:6px;">Unlock</button>
+    <p style="color:#94a3b8;font-size:12.5px;margin-top:14px;line-height:1.5;">No code yet? Get KDP Wrap &amp; Bleed Studio on WarriorPlus.<br>Support: klankhan451@gmail.com</p>
+  </div>
+</div>
+<div id="license-bar" style="display:none;background:#14532d;color:#dcfce7;font-size:13px;text-align:center;padding:7px 10px;">Licensed to <span id="license-name"></span> · <span id="license-code"></span> · You may sell the books you create with this tool</div>
+<header>
+  <h1>📚 KDP Wrap &amp; Bleed Studio</h1>
+  <p>Exact wrap covers for Amazon KDP — spine calculated for you, print-ready PDF at 300 DPI.</p>
+</header>
+<div class="layout">
+  <div class="panel controls">
+    <label>Book title</label>
+    <input type="text" id="title" value="My First Word Search">
+    <label>Subtitle (optional)</label>
+    <input type="text" id="subtitle" value="Large Print Puzzles for Relaxation">
+    <label>Author name</label>
+    <input type="text" id="author" value="J. Khan">
+    <label>Back cover text</label>
+    <textarea id="blurb">Hours of relaxing fun! Inside this book you will find a collection of carefully made puzzles designed to keep your mind sharp and your evenings calm.
+
+Perfect for quiet afternoons, gifts, and anyone who loves a good puzzle.</textarea>
+    <label>Trim size</label>
+    <select id="trim"></select>
+    <div class="row" id="customTrim" style="display:none; margin-top:8px;">
+      <div><input type="number" id="trimW" step="0.01" min="4" max="11.69" value="8.5"></div>
+      <div><input type="number" id="trimH" step="0.01" min="4" max="11.69" value="11"></div>
+    </div>
+    <label>Interior page count</label>
+    <input type="number" id="pages" min="24" max="830" value="120">
+    <label>Paper / interior type</label>
+    <select id="paper"></select>
+    <label>Cover design</label>
+    <select id="design"></select>
+    <div class="row">
+      <div><label>Main color</label><input type="color" id="colorA" value="#1d4ed8"></div>
+      <div><label>Second color</label><input type="color" id="colorB" value="#0ea5e9"></div>
+    </div>
+    <label>Title font</label>
+    <select id="fontPick">
+      <option value="Georgia, serif">Serif (Georgia)</option>
+      <option value="Arial, sans-serif">Clean (Arial)</option>
+      <option value="'Trebuchet MS', sans-serif">Rounded (Trebuchet)</option>
+    </select>
+    <label>Your own front-cover image (optional)</label>
+    <input type="file" id="frontImg" accept="image/*">
+    <label class="check"><input type="checkbox" id="spineText" checked> Print title &amp; author on the spine (needs 80+ pages)</label>
+    <label class="check"><input type="checkbox" id="guides" checked> Show guides on the preview (bleed, folds, safe area, barcode)</label>
+    <label class="check"><input type="checkbox" id="barcodeBox" checked> Keep a clean white barcode box on the back cover</label>
+  </div>
+  <div class="panel stage">
+    <div class="results">
+      <h2>Your cover measurements</h2>
+      <table>
+        <tr><td>Spine width</td><td id="rSpine">—</td></tr>
+        <tr><td>Full cover size (with bleed)</td><td id="rCover">—</td></tr>
+        <tr><td>Full cover size (mm)</td><td id="rCoverMm">—</td></tr>
+        <tr><td>Image size at 300 DPI</td><td id="rPx">—</td></tr>
+        <tr><td>Printed pages used</td><td id="rPages">—</td></tr>
+      </table>
+      <div class="warn" id="warnBox"></div>
+      <div class="note" id="noteBox"></div>
+    </div>
+    <canvas id="preview" width="1000" height="620"></canvas>
+    <div class="btns">
+      <button id="dlPdf">⬇ Download print-ready PDF</button>
+      <button id="dlTemplate" class="secondary">⬇ Download template PNG (guides)</button>
+      <button id="dlMockup" class="secondary">⬇ Download 3D mockup PNG</button>
+    </div>
+    <p class="hint">The PDF is exported at the exact full-cover size with your design drawn at 300 DPI — ready to upload to KDP. The barcode box stays clean and white; Amazon prints the real barcode there. The template PNG shows the bleed, trim, fold, safe-area and barcode guides so you can design in Canva or Photoshop instead. Tip: avoid sharp color blocks ending exactly on a fold line — printing can shift a hair, and a soft blend across the spine folds always looks clean.</p>
+  </div>
+</div>
+<footer>KDP Wrap &amp; Bleed Studio · Cover math follows Amazon KDP's published cover specifications.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+"use strict";
+/* ===== KDP calculation core (verified 2026-12-03, see specs.md) ===== */
+const BLEED = 0.125, FOLD_CLEARANCE = 0.0625, SPINE_TEXT_MIN_PAGES = 80, SAFE_INSET = 0.25, DPI = 300;
+const PAPERS = {
+  white:        { label: 'Black & white — White paper',   perPage: 0.002252, min: 24, max: 828 },
+  cream:        { label: 'Black & white — Cream paper',   perPage: 0.0025,   min: 24, max: 776 },
+  groundwood:   { label: 'Black & white — Groundwood',    perPage: 0.00235,  min: 24, max: 812 },
+  premiumColor: { label: 'Premium color — White paper',   perPage: 0.002347, min: 24, max: 828 },
+  standardColor:{ label: 'Standard color — White paper',  perPage: 0.002252, min: 72, max: 600 },
+};
+const TRIM_SIZES = [
+  { label: '5 × 8 in', w: 5, h: 8 }, { label: '5.25 × 8 in', w: 5.25, h: 8 },
+  { label: '5.5 × 8.5 in', w: 5.5, h: 8.5 }, { label: '6 × 9 in', w: 6, h: 9 },
+  { label: '6.14 × 9.21 in', w: 6.14, h: 9.21 }, { label: '6.69 × 9.61 in', w: 6.69, h: 9.61 },
+  { label: '7 × 10 in', w: 7, h: 10 }, { label: '7.44 × 9.69 in', w: 7.44, h: 9.69 },
+  { label: '7.5 × 9.25 in', w: 7.5, h: 9.25 }, { label: '8 × 10 in', w: 8, h: 10 },
+  { label: '8.25 × 8.25 in', w: 8.25, h: 8.25 }, { label: '8.5 × 8.5 in', w: 8.5, h: 8.5 },
+  { label: '8.5 × 11 in', w: 8.5, h: 11 }, { label: '8.27 × 11.69 in (A4)', w: 8.27, h: 11.69 },
+  { label: '11 × 8.5 in (landscape)', w: 11, h: 8.5 }, { label: 'Custom size…', w: 0, h: 0 },
+];
+function printedPages(p){ const w = Math.ceil(p); return w % 2 === 0 ? w : w + 1; }
+function round4(v){ return Math.round(v * 10000) / 10000; }
+function calculateCover({ trimW, trimH, pages, paper }){
+  const spec = PAPERS[paper];
+  const printed = printedPages(pages);
+  const spine = printed * spec.perPage;
+  const coverW = BLEED + trimW + spine + trimW + BLEED;
+  const coverH = trimH + BLEED * 2;
+  const spineTextAllowed = printed >= SPINE_TEXT_MIN_PAGES;
+  const backX = BLEED, spineX = BLEED + trimW, frontX = spineX + spine;
+  return {
+    printedPages: printed, spine: round4(spine), coverW: round4(coverW), coverH: round4(coverH),
+    coverWPx: Math.round(coverW * DPI), coverHPx: Math.round(coverH * DPI),
+    coverWMm: Math.round(coverW * 254) / 10, coverHMm: Math.round(coverH * 254) / 10,
+    spineTextAllowed, inRange: printed >= spec.min && printed <= spec.max,
+    pageRange: { min: spec.min, max: spec.max },
+    layout: { bleed: BLEED, safeInset: SAFE_INSET,
+      back:  { x: backX,  y: BLEED, w: trimW, h: trimH },
+      spine: { x: spineX, y: BLEED, w: spine, h: trimH },
+      front: { x: frontX, y: BLEED, w: trimW, h: trimH },
+      barcode: { w: 2, h: 1.2, x: backX + trimW - 0.25 - 2, y: BLEED + trimH - 0.25 - 1.2 } },
+  };
+}
+
+/* ===== Designs ===== */
+const DESIGNS = {
+  ocean:   { label: 'Ocean Blue',      a:'#1d4ed8', b:'#0ea5e9', ink:'#ffffff', sub:'#dbeafe', deco:'band' },
+  sunset:  { label: 'Sunset Warm',     a:'#b45309', b:'#ef4444', ink:'#ffffff', sub:'#ffedd5', deco:'circles' },
+  forest:  { label: 'Forest Green',    a:'#14532d', b:'#22c55e', ink:'#ffffff', sub:'#dcfce7', deco:'band' },
+  midnight:{ label: 'Midnight Stars',  a:'#0f172a', b:'#334155', ink:'#f8fafc', sub:'#cbd5e1', deco:'stars' },
+  royal:   { label: 'Royal Purple',    a:'#581c87', b:'#a855f7', ink:'#ffffff', sub:'#f3e8ff', deco:'frame' },
+  kids:    { label: 'Kids Playful',    a:'#f59e0b', b:'#ec4899', ink:'#ffffff', sub:'#fff7ed', deco:'circles' },
+  paper:   { label: 'Warm Paper',      a:'#f5efe0', b:'#e7dcc3', ink:'#3f2d20', sub:'#6b5744', deco:'frame' },
+  minimal: { label: 'Minimal White',   a:'#ffffff', b:'#e2e8f0', ink:'#0f172a', sub:'#475569', deco:'band' },
+  charcoal:{ label: 'Charcoal Pro',    a:'#111827', b:'#374151', ink:'#f9fafb', sub:'#d1d5db', deco:'none' },
+  custom:  { label: 'Custom colors',   a:'#1d4ed8', b:'#0ea5e9', ink:'#ffffff', sub:'#e0f2fe', deco:'band' },
+};
+
+/* ===== State ===== */
+const $ = id => document.getElementById(id);
+let frontImage = null; // HTMLImageElement or null
+function currentInputs(){
+  const trimSel = TRIM_SIZES[$('trim').selectedIndex];
+  const custom = trimSel.w === 0;
+  const designKey = $('design').value;
+  const d = Object.assign({}, DESIGNS[designKey]);
+  if (designKey === 'custom'){ d.a = $('colorA').value; d.b = $('colorB').value; }
+  return {
+    title: $('title').value.trim() || 'Untitled',
+    subtitle: $('subtitle').value.trim(),
+    author: $('author').value.trim(),
+    blurb: $('blurb').value,
+    trimW: custom ? parseFloat($('trimW').value) || 8.5 : trimSel.w,
+    trimH: custom ? parseFloat($('trimH').value) || 11 : trimSel.h,
+    pages: Math.max(1, parseInt($('pages').value) || 24),
+    paper: $('paper').value,
+    design: d, font: $('fontPick').value,
+    spineText: $('spineText').checked,
+    guides: $('guides').checked,
+    barcodeBox: $('barcodeBox').checked,
+  };
+}
+
+/* ===== Drawing helpers (all coordinates in inches, scaled by ctx transform) ===== */
+function wrapText(ctx, text, x, y, maxW, lineH, align){
+  const words = String(text).split(/\s+/).filter(Boolean);
+  let line = '', lines = [];
+  for (const w of words){
+    const t = line ? line + ' ' + w : w;
+    if (ctx.measureText(t).width > maxW && line){ lines.push(line); line = w; } else line = t;
+  }
+  if (line) lines.push(line);
+  lines.forEach((l, i) => ctx.fillText(l, align === 'center' ? x + maxW / 2 : x, y + i * lineH));
+  return lines.length;
+}
+function shade(hex, f){ // darken (f<1) or lighten a hex color
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  if (f < 1){ r *= f; g *= f; b *= f; } else { r += (255 - r) * (f - 1); g += (255 - g) * (f - 1); b += (255 - b) * (f - 1); }
+  return 'rgb(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ')';
+}
+
+/* ===== The wrap renderer: draws design (+optional guides) at any scale ===== */
+function drawWrap(ctx, S, inp, calc, withGuides){
+  const { coverW, coverH, layout } = calc;
+  const d = inp.design, L = layout;
+  ctx.save();
+  ctx.scale(S, S);
+  // Background: gradient across the whole wrap
+  const g = ctx.createLinearGradient(0, 0, coverW, coverH);
+  g.addColorStop(0, d.a); g.addColorStop(1, d.b);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, coverW, coverH);
+  // Spine shading so the spine reads as its own panel
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.fillRect(L.spine.x, 0, L.spine.w, coverH);
+  // Decorations on the front panel
+  const F = L.front;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(F.x, 0, F.w + BLEED, coverH); ctx.clip();
+  if (d.deco === 'band'){
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(F.x, F.h * 0.16, F.w + BLEED, F.h * 0.30);
+  } else if (d.deco === 'circles'){
+    ctx.fillStyle = 'rgba(255,255,255,0.13)';
+    [[0.82,0.14,0.9],[0.15,0.78,0.7],[0.9,0.86,0.5],[0.25,0.2,0.35]].forEach(c => {
+      ctx.beginPath(); ctx.arc(F.x + c[0] * F.w, c[1] * coverH, c[2], 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (d.deco === 'stars'){
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 90; i++){ const r = rnd() * 0.022 + 0.006; ctx.beginPath(); ctx.arc(rnd() * coverW, rnd() * coverH, r, 0, Math.PI * 2); ctx.fill(); }
+  } else if (d.deco === 'frame'){
+    ctx.strokeStyle = d.ink; ctx.globalAlpha = 0.55; ctx.lineWidth = 0.035;
+    ctx.strokeRect(F.x + SAFE_INSET + 0.09, BLEED + SAFE_INSET + 0.09, F.w - 2 * (SAFE_INSET + 0.09), F.h - 2 * (SAFE_INSET + 0.09));
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  // Front image (user artwork) fills the front panel + its bleed
+  if (frontImage){
+    const iw = frontImage.naturalWidth, ih = frontImage.naturalHeight;
+    const tw = F.w + BLEED, th = coverH, sc = Math.max(tw / iw, th / ih);
+    const dw = iw * sc, dh = ih * sc;
+    ctx.drawImage(frontImage, F.x + (tw - dw) / 2, (th - dh) / 2, dw, dh);
+  } else {
+    // Front text: title, subtitle, author — inside the safe area
+    const sx = F.x + SAFE_INSET + 0.15, sw = F.w - 2 * (SAFE_INSET + 0.15);
+    ctx.fillStyle = d.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    let titleSize = Math.min(0.85, F.w / 6.4);
+    ctx.font = '700 ' + titleSize + 'px ' + inp.font;
+    while (titleSize > 0.3 && wrapMeasure(ctx, inp.title, sw) > 3){ titleSize -= 0.05; ctx.font = '700 ' + titleSize + 'px ' + inp.font; }
+    const tLines = wrapText(ctx, inp.title.toUpperCase(), sx, BLEED + F.h * 0.30, sw, titleSize * 1.18, 'center');
+    if (inp.subtitle){
+      ctx.font = '400 ' + Math.max(0.21, titleSize * 0.36) + 'px ' + inp.font;
+      ctx.fillStyle = d.sub;
+      wrapText(ctx, inp.subtitle, sx, BLEED + F.h * 0.30 + tLines * titleSize * 1.18 + 0.42, sw, titleSize * 0.46, 'center');
+    }
+    if (inp.author){
+      ctx.font = '600 ' + Math.max(0.24, titleSize * 0.4) + 'px ' + inp.font;
+      ctx.fillStyle = d.ink;
+      ctx.fillText(inp.author.toUpperCase(), sx + sw / 2, BLEED + F.h - 0.55);
+    }
+    ctx.textAlign = 'left';
+  }
+  // Spine text (vertical, reads bottom-to-top per US convention when rotated -90)
+  if (inp.spineText && calc.spineTextAllowed && L.spine.w > 0.14){
+    ctx.save();
+    ctx.translate(L.spine.x + L.spine.w / 2, coverH / 2);
+    ctx.rotate(-Math.PI / 2);
+    const maxLen = coverH - 1.2;
+    let s = Math.min(0.30, L.spine.w * 0.52);
+    ctx.font = '600 ' + s + 'px ' + inp.font;
+    const label = inp.title + (inp.author ? '  ·  ' + inp.author : '');
+    while (s > 0.1 && ctx.measureText(label).width > maxLen){ s -= 0.02; ctx.font = '600 ' + s + 'px ' + inp.font; }
+    ctx.fillStyle = d.ink; ctx.textAlign = 'center';
+    ctx.fillText(label, 0, s * 0.35);
+    ctx.restore();
+  }
+  // Back cover: blurb inside safe area, avoiding the barcode box
+  const B = L.back, bx = B.x + SAFE_INSET + 0.12, bw = B.w - 2 * (SAFE_INSET + 0.12);
+  ctx.fillStyle = d.ink; ctx.textAlign = 'left';
+  const bSize = Math.max(0.19, Math.min(0.26, B.w / 34));
+  ctx.font = '400 ' + bSize + 'px ' + inp.font;
+  let by = BLEED + SAFE_INSET + 0.55;
+  for (const para of String(inp.blurb).split(/\n\s*\n/)){
+    by += wrapText(ctx, para, bx, by, bw, bSize * 1.45, 'left') * bSize * 1.45 + bSize * 0.8;
+    if (by > BLEED + B.h - SAFE_INSET) break;
+  }
+  // Barcode box (clean white, as KDP expects)
+  if (inp.barcodeBox){
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(L.barcode.x, L.barcode.y, L.barcode.w, L.barcode.h);
+  }
+  // Guides
+  if (withGuides){
+    const dash = (x1, y1, x2, y2, color) => { ctx.strokeStyle = color; ctx.lineWidth = 1.4 / S; ctx.setLineDash([7 / S, 5 / S]); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]); };
+    // Trim lines
+    ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.6 / S;
+    ctx.strokeRect(BLEED, BLEED, coverW - 2 * BLEED, coverH - 2 * BLEED);
+    // Fold lines
+    dash(L.spine.x, 0, L.spine.x, coverH, '#dc2626');
+    dash(L.front.x, 0, L.front.x, coverH, '#dc2626');
+    // Safe areas on front and back
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.2 / S; ctx.setLineDash([5 / S, 5 / S]);
+    ctx.strokeRect(B.x + SAFE_INSET, B.y + SAFE_INSET, B.w - 2 * SAFE_INSET, B.h - 2 * SAFE_INSET);
+    ctx.strokeRect(F.x + SAFE_INSET, F.y + SAFE_INSET, F.w - 2 * SAFE_INSET, F.h - 2 * SAFE_INSET);
+    ctx.setLineDash([]);
+    // Barcode outline + label
+    ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.6 / S;
+    ctx.strokeRect(L.barcode.x, L.barcode.y, L.barcode.w, L.barcode.h);
+    ctx.fillStyle = '#16a34a'; ctx.font = '700 ' + 11 / S + 'px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('BARCODE', L.barcode.x + L.barcode.w / 2, L.barcode.y + L.barcode.h / 2);
+    ctx.textAlign = 'left';
+    // Panel labels
+    ctx.fillStyle = 'rgba(17,24,39,0.85)'; ctx.font = '700 ' + 13 / S + 'px Arial';
+    ctx.fillText('BACK COVER', B.x + 0.15, 0.32);
+    ctx.fillText('FRONT COVER', F.x + 0.15, 0.32);
+    if (L.spine.w > 0.3) ctx.fillText('SPINE', L.spine.x + 0.03, 0.32);
+  }
+  ctx.restore();
+}
+function wrapMeasure(ctx, text, maxW){
+  const words = String(text).split(/\s+/).filter(Boolean);
+  let line = '', n = 0;
+  for (const w of words){ const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line){ n++; line = w; } else line = t; }
+  return n + (line ? 1 : 0);
+}
+
+/* ===== UI wiring ===== */
+function fillSelect(sel, items, valKey, labKey){
+  sel.innerHTML = '';
+  items.forEach((it, i) => { const o = document.createElement('option'); o.value = valKey ? it[valKey] : i; o.textContent = it[labKey]; sel.appendChild(o); });
+}
+fillSelect($('trim'), TRIM_SIZES.map(t => ({ label: t.label })), null, 'label');
+$('trim').selectedIndex = 12; // 8.5 × 11
+fillSelect($('paper'), Object.keys(PAPERS).map(k => ({ v: k, label: PAPERS[k].label })), 'v', 'label');
+fillSelect($('design'), Object.keys(DESIGNS).map(k => ({ v: k, label: DESIGNS[k].label })), 'v', 'label');
+
+function render(){
+  const inp = currentInputs();
+  $('customTrim').style.display = TRIM_SIZES[$('trim').selectedIndex].w === 0 ? 'flex' : 'none';
+  const calc = calculateCover(inp);
+  $('rSpine').textContent = calc.spine.toFixed(4) + ' in';
+  $('rCover').textContent = calc.coverW.toFixed(3) + ' × ' + calc.coverH.toFixed(3) + ' in';
+  $('rCoverMm').textContent = calc.coverWMm.toFixed(1) + ' × ' + calc.coverHMm.toFixed(1) + ' mm';
+  $('rPx').textContent = calc.coverWPx + ' × ' + calc.coverHPx + ' px';
+  $('rPages').textContent = calc.printedPages + (calc.printedPages !== inp.pages ? ' (rounded up to even)' : '');
+  const warn = $('warnBox'), note = $('noteBox');
+  warn.style.display = 'none'; note.style.display = 'none';
+  if (!calc.inRange){
+    warn.textContent = '⚠ KDP does not print ' + calc.printedPages + ' pages on this paper — the range is ' + calc.pageRange.min + '–' + calc.pageRange.max + ' pages. Change the page count or the paper.';
+    warn.style.display = 'block';
+  } else if (calc.printedPages > 550){
+    note.textContent = 'Note: very thick book — some large trim sizes have lower page limits on KDP. Double-check your exact trim size in KDP\'s own cover calculator before printing.';
+    note.style.display = 'block';
+  } else if (inp.spineText && !calc.spineTextAllowed){
+    note.textContent = 'Note: books under 80 pages get a blank spine (KDP rule) — spine text was turned off for this cover.';
+    note.style.display = 'block';
+  }
+  const cv = $('preview');
+  const S = Math.min(1000 / calc.coverW, 640 / calc.coverH);
+  cv.width = Math.round(calc.coverW * S); cv.height = Math.round(calc.coverH * S);
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  drawWrap(ctx, S, inp, calc, inp.guides);
+  return { inp, calc };
+}
+let state = null;
+function refresh(){ state = render(); }
+['title','subtitle','author','blurb','trim','trimW','trimH','pages','paper','design','colorA','colorB','fontPick','spineText','guides','barcodeBox']
+  .forEach(id => { $(id).addEventListener('input', refresh); $(id).addEventListener('change', refresh); });
+$('design').addEventListener('change', () => {
+  const d = DESIGNS[$('design').value];
+  $('colorA').value = d.a.startsWith('#') ? d.a : '#1d4ed8';
+  $('colorB').value = d.b.startsWith('#') ? d.b : '#0ea5e9';
+});
+$('frontImg').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f){ frontImage = null; refresh(); return; }
+  const img = new Image();
+  img.onload = () => { frontImage = img; refresh(); };
+  img.src = URL.createObjectURL(f);
+});
+
+/* ===== Exports ===== */
+function offscreen(calc, S){
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(calc.coverW * S); cv.height = Math.round(calc.coverH * S);
+  return cv;
+}
+function download(url, name){ const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }
+
+$('dlPdf').addEventListener('click', () => {
+  const { inp, calc } = state || render();
+  const cv = offscreen(calc, DPI);
+  drawWrap(cv.getContext('2d'), DPI, inp, calc, false);
+  const img = cv.toDataURL('image/jpeg', 0.95);
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ unit: 'in', format: [calc.coverW, calc.coverH], orientation: calc.coverW >= calc.coverH ? 'landscape' : 'portrait', compress: true });
+  pdf.addImage(img, 'JPEG', 0, 0, calc.coverW, calc.coverH);
+  pdf.save('kdp-wrap-cover-' + calc.coverW.toFixed(3) + 'x' + calc.coverH.toFixed(3) + 'in.pdf');
+});
+$('dlTemplate').addEventListener('click', () => {
+  const { inp, calc } = state || render();
+  const cv = offscreen(calc, DPI);
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const plain = Object.assign({}, inp, {
+    design: { a: '#ffffff', b: '#ffffff', ink: '#9ca3af', sub: '#9ca3af', deco: 'none' },
+    title: '', subtitle: '', author: '', blurb: '', spineText: false, barcodeBox: false,
+  });
+  const savedImg = frontImage; frontImage = null;
+  drawWrap(ctx, DPI, plain, calc, true);
+  frontImage = savedImg;
+  download(cv.toDataURL('image/png'), 'kdp-cover-template-' + calc.coverW.toFixed(3) + 'x' + calc.coverH.toFixed(3) + 'in.png');
+});
+$('dlMockup').addEventListener('click', () => {
+  const { inp, calc } = state || render();
+  // Render the wrap once at moderate resolution, then cut out front + spine.
+  const S = 160, src = offscreen(calc, S);
+  drawWrap(src.getContext('2d'), S, inp, calc, false);
+  const L = calc.layout;
+  const cut = (r) => { const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(r.w * S)); c.height = Math.round(calc.coverH * S); c.getContext('2d').drawImage(src, r.x * S, 0, r.w * S, calc.coverH * S, 0, 0, c.width, c.height); return c; };
+  const frontC = cut({ x: L.front.x, w: L.front.w + BLEED });
+  const spineC = cut({ x: L.spine.x, w: Math.max(L.spine.w, 0.05) });
+  // Compose the mockup
+  const W = 1200, H = 900, out = document.createElement('canvas'); out.width = W; out.height = H;
+  const ctx = out.getContext('2d');
+  const bookH = 620, frontW = bookH * (frontC.width / frontC.height);
+  const spineW = Math.max(26, bookH * (spineC.width / spineC.height) * 0.9);
+  const x0 = (W - frontW - spineW) / 2, y0 = 130, slant = 46;
+  // shadow
+  ctx.fillStyle = 'rgba(15,23,42,0.30)';
+  ctx.beginPath(); ctx.ellipse(W / 2, y0 + bookH + 58, (frontW + spineW) * 0.52, 30, 0, 0, Math.PI * 2); ctx.fill();
+  function quad(img, p0, p1, p3){ // affine-map image into parallelogram p0(top-left) p1(top-right) p3(bottom-left)
+    ctx.save(); ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p1.x + (p3.x - p0.x), p1.y + (p3.y - p0.y)); ctx.lineTo(p3.x, p3.y); ctx.closePath(); ctx.clip();
+    ctx.setTransform((p1.x - p0.x) / img.width, (p1.y - p0.y) / img.width, (p3.x - p0.x) / img.height, (p3.y - p0.y) / img.height, p0.x, p0.y);
+    ctx.drawImage(img, 0, 0); ctx.restore(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  // Spine face (left, slanting), then front face
+  quad(spineC, { x: x0, y: y0 + slant }, { x: x0 + spineW, y: y0 }, { x: x0, y: y0 + slant + bookH });
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  ctx.beginPath(); ctx.moveTo(x0, y0 + slant); ctx.lineTo(x0 + spineW, y0); ctx.lineTo(x0 + spineW, y0 + bookH); ctx.lineTo(x0, y0 + slant + bookH); ctx.closePath(); ctx.fill();
+  quad(frontC, { x: x0 + spineW, y: y0 }, { x: x0 + spineW + frontW, y: y0 - slant * 0.55 }, { x: x0 + spineW, y: y0 + bookH });
+  // top pages edge
+  ctx.fillStyle = '#f8fafc';
+  ctx.beginPath(); ctx.moveTo(x0 + spineW, y0); ctx.lineTo(x0 + spineW + frontW, y0 - slant * 0.55); ctx.lineTo(x0 + spineW + frontW - 14, y0 - slant * 0.55 - 12); ctx.lineTo(x0 + spineW - 8, y0 - 12); ctx.closePath(); ctx.fill();
+  download(out.toDataURL('image/png'), 'kdp-book-mockup.png');
+});
+refresh();
+</script>
+
+<script>
+(function(){
+  var LICENSE_API_URL = "https://script.google.com/macros/s/AKfycbyliWz8e8sXRIbFjvVZsG_IpyQdW4s1IcAG-nlm_VNeIKPk7xbzJZUyK8Rve2Fxb5EA/exec";
+  var NAME_KEY = 'kwb_license_name', CODE_KEY = 'kwb_license_code';
+  var lock = document.getElementById('lock'), msg = document.getElementById('lock-msg'), btn = document.getElementById('lock-btn');
+  try { fetch(LICENSE_API_URL, { method: 'GET' }).then(function(r){ return r.text(); }).catch(function(){}); } catch(e) {}
+  function unlock(name, code){
+    document.getElementById('license-name').textContent = name;
+    document.getElementById('license-code').textContent = code;
+    document.getElementById('license-bar').style.display = 'block';
+    lock.style.display = 'none';
+  }
+  function check(name, code){
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 45000) : null;
+    return fetch(LICENSE_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ name: name, code: code }), signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ if (timer) clearTimeout(timer); return r.json(); })
+      .catch(function(e){ if (timer) clearTimeout(timer); throw e; });
+  }
+  function attempt(name, code, silent){
+    if (!silent){ msg.style.color = '#fde68a'; msg.textContent = 'Checking your code — the first check can take up to 30 seconds…'; btn.disabled = true; }
+    check(name, code).catch(function(){ return check(name, code); })
+      .then(function(data){
+        if (data && data.ok === true) {
+          try { localStorage.setItem(NAME_KEY, name); localStorage.setItem(CODE_KEY, code.toUpperCase()); } catch(e) {}
+          unlock(name, code.toUpperCase());
+        } else if (!silent) {
+          msg.style.color = '#fca5a5';
+          msg.textContent = !data ? 'Could not verify your code. Check your connection and try again.'
+            : data.error === 'invalid_code' ? 'This code was not found. Please check the code from your purchase.'
+            : data.error === 'code_registered_to_another_name' ? 'This code is already registered to another buyer. If this is your code, please contact support.'
+            : 'Please enter both your name and your code.';
+        }
+      })
+      .catch(function(){ if (!silent){ msg.style.color = '#fca5a5'; msg.textContent = 'Could not verify your code. Check your connection and try again.'; } })
+      .finally(function(){ btn.disabled = false; });
+  }
+  btn.addEventListener('click', function(){
+    var name = document.getElementById('lock-name').value.trim();
+    var code = document.getElementById('lock-code').value.trim();
+    if (!name || !code){ msg.style.color = '#fca5a5'; msg.textContent = 'Please enter both your name and your code.'; return; }
+    attempt(name, code, false);
+  });
+  try {
+    var sn = localStorage.getItem(NAME_KEY), sc = localStorage.getItem(CODE_KEY);
+    if (sn && sc) attempt(sn, sc, true);
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
