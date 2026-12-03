@@ -288,12 +288,12 @@ const STYLES = {
   jewel:    { label: 'Jewel Dark — Coloring Premium',       a:'#240046', b:'#0b090a', ink:'#f9e596', sub:'#d4af37', deco:'frame',  letter:'gold',    plaque:'oval', ribbon:false, badgeShape:'pill',  badge:'50 DESIGNS', ribbonText:'', stamp:'' , pic:'mandala' },
   mystery:  { label: 'Mystery Case File — Puzzle Stories',  a:'#1e293b', b:'#0f172a', ink:'#f8fafc', sub:'#fca5a5', deco:'none',   letter:'typewriter', plaque:'none', ribbon:false, badgeShape:'none', badge:'', ribbonText:'', stamp:'TOP SECRET' },
   christmas:{ label: 'Christmas Gift — Seasonal',           a:'#14532d', b:'#991b1b', ink:'#ffffff', sub:'#fde68a', deco:'dots',   letter:'elegant', plaque:'none', ribbon:true,  badgeShape:'pill',  badge:'FOR SENIORS', ribbonText:'PERFECT GIFT', stamp:'' , pic:'santa' },
-  botanical:{ label: 'Botanical Wellness — Journals',       a:'#efece6', b:'#d8e2dc', ink:'#263a29', sub:'#5c6f62', deco:'frame',  letter:'elegant', plaque:'card', ribbon:false, badgeShape:'pill',  badge:'GUIDED DAILY PROMPTS', ribbonText:'', stamp:'' , pic:'botanical' },
+  botanical:{ label: 'Botanical Wellness — Journals',       a:'#efece6', b:'#d8e2dc', ink:'#263a29', sub:'#5c6f62', deco:'frame',  letter:'elegant', plaque:'card', ribbon:false, badgeShape:'pill',  badge:'GUIDED DAILY PROMPTS', ribbonText:'', stamp:'' , pic:'botanical', layout:'card' },
   kawaii:   { label: 'Pastel Kawaii — Cute Coloring',       a:'#ffd6e8', b:'#d7e3fc', ink:'#5e2b97', sub:'#1d4ed8', deco:'stars',  letter:'sticker', plaque:'none', ribbon:false, badgeShape:'burst', badge:'50+ CUTE DRAWINGS', ribbonText:'', stamp:'' , pic:'kawaii', fullPic:true },
   spooky:   { label: 'Spooky Gothic — Creepy Cute',         a:'#1e1035', b:'#0b0714', ink:'#ff9e00', sub:'#e0aaff', deco:'stars',  letter:'sticker', plaque:'oval', ribbon:false, badgeShape:'pill',  badge:'SPOOKY EDITION', ribbonText:'', stamp:'' , pic:'witchcat', fullPic:true },
-  sacred:   { label: 'Sacred Scripture — Devotional',       a:'#fbf7f0', b:'#eadbc8', ink:'#5c3a21', sub:'#8c6239', deco:'frame',  letter:'gold',    plaque:'none', ribbon:false, badgeShape:'pill',  badge:'52-WEEK STUDY', ribbonText:'', stamp:'' , pic:'bible' },
+  sacred:   { label: 'Sacred Scripture — Devotional',       a:'#fbf7f0', b:'#eadbc8', ink:'#5c3a21', sub:'#8c6239', deco:'frame',  letter:'gold',    plaque:'oval', ribbon:false, badgeShape:'pill',  badge:'52-WEEK STUDY', ribbonText:'', stamp:'' , pic:'bible', layout:'oval', medallion:'#1f2442' },
   gamer:    { label: 'Neon Gamer — Cyber Activity',         a:'#0f172a', b:'#1e1b4b', ink:'#38bdf8', sub:'#facc15', deco:'diagonal',letter:'rounded', plaque:'oval', ribbon:false, badgeShape:'burst', badge:'LEVEL UP EDITION', ribbonText:'', stamp:'' , pic:'gamer', fullPic:true },
-  executive:{ label: 'Clean Executive — Planners & Notes',  a:'#1e3a5f', b:'#2b547e', ink:'#ffffff', sub:'#cbd5e1', deco:'band',   letter:'clean',   plaque:'none', ribbon:false, badgeShape:'none',  badge:'', ribbonText:'', stamp:'' , pic:'notebook' },
+  executive:{ label: 'Clean Executive — Planners & Notes',  a:'#1e3a5f', b:'#2b547e', ink:'#ffffff', sub:'#cbd5e1', deco:'none',   letter:'clean',   plaque:'band', ribbon:false, badgeShape:'pill',  badge:'120 PAGES • COLLEGE RULED', ribbonText:'', stamp:'' , pic:'notebook', layout:'band', medallion:'#152a4a', fullPic:true },
 };
 
 /* Back-cover content per audience family (Gemini spec: headline, description,
@@ -398,6 +398,8 @@ function currentInputs(){
     effect: L.effect, sizeMode: L.sizeMode, caps: L.caps,
     plaque: st.plaque,
     fullPic: !!st.fullPic,
+    layout: st.layout || '',
+    medallion: st.medallion || '',
     ribbonText: st.ribbon ? $('ribbonText').value.trim() : '',
     badgeText: st.badgeShape !== 'none' ? $('badgeText').value.trim() : '',
     badgeShape: st.badgeShape,
@@ -591,8 +593,10 @@ function drawWrap(ctx, S, inp, calc, withGuides){
 
   /* full-bleed picture covers (kids styles): the picture IS the front cover,
      Gemini-style — art fills the whole front, words sit on top of the art */
-  const fullPic = !!(inp.fullPic && frontImage);
-  if (fullPic){
+  const layout = inp.layout || '';
+  const artFull = !!(frontImage && (inp.fullPic || layout === 'card' || layout === 'oval' || layout === 'band'));
+  const fullPic = !!(inp.fullPic && frontImage && !layout);
+  if (artFull){
     const iw = frontImage.naturalWidth, ih = frontImage.naturalHeight;
     const pw = F.w + BLEED, ph = coverH;
     const sc = Math.max(pw / iw, ph / ih);
@@ -600,7 +604,9 @@ function drawWrap(ctx, S, inp, calc, withGuides){
     ctx.save(); ctx.beginPath(); ctx.rect(u(F.x), 0, u(pw), u(ph)); ctx.clip();
     ctx.drawImage(frontImage, u(F.x + (pw - dw) / 2), u((ph - dh) / 2), u(dw), u(dh));
     /* soft scrims so the title (top) and author (bottom) always read clearly;
-       dark scrim behind light letters, white scrim behind dark letters */
+       dark scrim behind light letters, white scrim behind dark letters.
+       Only for the plain art layout — card/oval/band layouts carry their own panels */
+    if (!layout){
     const dark = hexLum(d.ink) > 0.45;
     const scrimCol = dark ? '0,0,0' : '255,255,255';
     const gTop = ctx.createLinearGradient(0, 0, 0, u(coverH * 0.52));
@@ -609,12 +615,13 @@ function drawWrap(ctx, S, inp, calc, withGuides){
     const gBot = ctx.createLinearGradient(0, u(coverH * 0.74), 0, u(coverH));
     gBot.addColorStop(0, 'rgba(' + scrimCol + ',0)'); gBot.addColorStop(1, 'rgba(' + scrimCol + ',0.42)');
     ctx.fillStyle = gBot; ctx.fillRect(u(F.x), u(coverH * 0.74), u(pw), u(coverH * 0.26));
+    }
     ctx.restore();
   }
 
   /* decoration on the front panel */
   ctx.save(); ctx.beginPath(); ctx.rect(u(F.x), 0, u(F.w + BLEED), u(coverH)); ctx.clip();
-  if (!fullPic){ if (inp.deco === 'band'){
+  if (!artFull || layout === 'card' || layout === 'oval'){ if (inp.deco === 'band'){
     ctx.fillStyle = 'rgba(255,255,255,0.13)';
     ctx.fillRect(u(F.x), u(coverH * 0.20), u(F.w + BLEED), u(coverH * 0.34));
   } else if (inp.deco === 'circles'){
@@ -648,7 +655,7 @@ function drawWrap(ctx, S, inp, calc, withGuides){
   ctx.restore();
 
   /* front image */
-  if (frontImage && !fullPic){
+  if (frontImage && !artFull){
     const iw = frontImage.naturalWidth, ih = frontImage.naturalHeight;
     const bw = F.w * 0.62, bh = F.h * 0.30;
     const bx = F.x + (F.w - bw) / 2, by = BLEED + F.h * 0.60;
@@ -685,9 +692,9 @@ function drawWrap(ctx, S, inp, calc, withGuides){
   }
   let subSize = tSize * 0.42;
   let blockH = tSize + tLines.length * tSize * 1.16 + (inp.subtitle ? 0.18 + subSize * 1.2 : 0);
-  const blockTop = BLEED + F.h * (inp.ribbonText ? 0.17 : 0.13);
+  const blockTop = layout === 'card' ? BLEED + F.h * 0.27 : BLEED + F.h * (inp.ribbonText ? 0.17 : 0.13);
   /* keep the title block clear of the picture box */
-  if (frontImage && !fullPic){
+  if (frontImage && !artFull){
     const picTop = BLEED + F.h * 0.60;
     let guard = 0;
     while (blockTop + blockH > picTop - 0.18 && tSize > 0.30 && guard++ < 14){
@@ -698,15 +705,18 @@ function drawWrap(ctx, S, inp, calc, withGuides){
     }
   }
   /* plaque behind the title */
-  if (inp.plaque === 'card'){
+  if (inp.plaque === 'band'){
+    ctx.fillStyle = inp.medallion || 'rgba(15,23,42,0.88)';
+    ctx.fillRect(u(F.x), u(blockTop - 0.30), u(F.w + BLEED), u(blockH + 0.68));
+  } else if (inp.plaque === 'card'){
     ctx.fillStyle = '#fffdf9';
-    rr(ctx, u(cxF - maxTextW / 2 - 0.3), u(blockTop - 0.25), u(maxTextW + 0.6), u(blockH + 0.55), u(0.16)); ctx.fill();
+    rr(ctx, u(cxF - maxTextW / 2 - 0.3), u(blockTop - 0.25), u(maxTextW + 0.6), u(blockH + (inp.badgeText ? 1.05 : 0.55)), u(0.16)); ctx.fill();
     ctx.strokeStyle = '#3d2c2e'; ctx.lineWidth = Math.max(1.2, u(0.02)); ctx.stroke();
   } else if (inp.plaque === 'oval'){
     ctx.save();
     let widest = 0; for (const ln of tLines) widest = Math.max(widest, ctx.measureText(ln).width / S);
-    const oRx = Math.min(Math.max(widest / 2 + 0.34, blockH * 0.75), F.w / 2 - 0.14), oRy = blockH / 2 + 0.55, oCy = blockTop + blockH / 2 + 0.10;
-    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    const oRx = Math.min(Math.max(widest / 2 + 0.34, blockH * 0.75), F.w / 2 - 0.14), oRy = blockH / 2 + 0.55 + (inp.badgeText ? 0.35 : 0), oCy = blockTop + blockH / 2 + 0.10;
+    ctx.fillStyle = inp.medallion || 'rgba(0,0,0,0.38)';
     ctx.beginPath(); ctx.ellipse(u(cxF), u(oCy), u(oRx), u(oRy), 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#d4af37'; ctx.lineWidth = Math.max(1.4, u(0.025)); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(u(cxF), u(oCy), u(oRx + 0.11), u(oRy + 0.11), 0, 0, Math.PI * 2);
@@ -730,7 +740,7 @@ function drawWrap(ctx, S, inp, calc, withGuides){
     for (const line of sLines){
       ctx.font = '600 ' + u(subSize) + 'px ' + inp.fontFamily;
       ctx.textAlign = 'center';
-      ctx.fillStyle = fullPic ? '#26324a' : (inp.plaque === 'card' ? inp.design.ink : inp.design.sub);
+      ctx.fillStyle = fullPic ? '#26324a' : (inp.plaque === 'card' ? inp.design.ink : (inp.plaque === 'oval' && inp.medallion ? '#e8dcc0' : inp.design.sub));
       ctx.fillText(line, u(cxF), u(ty + subSize * 0.9));
       ty += subSize * 1.25;
     }
@@ -749,10 +759,11 @@ function drawWrap(ctx, S, inp, calc, withGuides){
   } else if (inp.badgeText && inp.badgeShape === 'pill'){
     ctx.font = '800 ' + u(0.27) + 'px Arial, sans-serif';
     const tw = ctx.measureText(inp.badgeText.toUpperCase()).width / S;
-    const pw = tw + 0.55, ph = 0.52, px = cxF - pw / 2, py = Math.min(blockTop + blockH + (inp.plaque === 'oval' ? 0.95 : 0.45), BLEED + F.h - 1.15);
-    ctx.fillStyle = 'rgba(17,24,39,0.88)';
+    const pw = tw + 0.55, ph = 0.52, px = cxF - pw / 2, py = Math.min(blockTop + blockH + (layout === 'card' ? 0.22 : (inp.plaque === 'oval' ? (inp.medallion ? 0.30 : 0.95) : 0.45)), BLEED + F.h - 1.15);
+    const goldPill = inp.plaque === 'oval' && !!inp.medallion;
+    ctx.fillStyle = goldPill ? '#d4af37' : 'rgba(17,24,39,0.88)';
     rr(ctx, u(px), u(py), u(pw), u(ph), u(0.26)); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = goldPill ? '#26221c' : '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(inp.badgeText.toUpperCase(), u(cxF), u(py + ph / 2 + 0.015));
     ctx.textBaseline = 'alphabetic';
   }
