@@ -269,10 +269,10 @@ const STYLES = {
   premium:  { label: 'Premium Elegant — Gift Books',        a:'#183d35', b:'#183d35', ink:'#f8f1e5', sub:'#d6b66f', deco:'frame',  letter:'elegant', plaque:'none', ribbon:false, badgeShape:'pill',  badge:'LARGE PRINT', ribbonText:'', stamp:'' , pic:'' },
   retro:    { label: 'Nostalgic Retro — Seniors',           a:'#f6ebd5', b:'#efe0c3', ink:'#49382b', sub:'#397c78', deco:'stars',  letter:'elegant', plaque:'none', ribbon:true,  badgeShape:'pill',  badge:'100 PUZZLES', ribbonText:'LARGE PRINT', stamp:'' , pic:'' },
   collection:{ label: 'Puzzle Collection — Mixed Puzzles', a:'#2467a6', b:'#147d83', ink:'#ffffff', sub:'#ffd45c', deco:'band',   letter:'giant',   plaque:'none', ribbon:false, badgeShape:'burst', badge:'150 PUZZLES', ribbonText:'', stamp:'' , pic:'' },
-  rainbow:  { label: 'Rainbow Learning — Kids School',      a:'#fffdf8', b:'#f7d875', ink:'#253b63', sub:'#49365f', deco:'dots',   letter:'rounded', plaque:'none', ribbon:false, badgeShape:'pill',  badge:'AGES 4–7', ribbonText:'', stamp:'' , pic:'rainbow' },
-  kidspop:  { label: 'Kids Fun Pop — Activity Books',       a:'#00b4d8', b:'#0077b6', ink:'#ffbe0b', sub:'#ffffff', deco:'circles',letter:'sticker', plaque:'none', ribbon:false, badgeShape:'burst', badge:'50 FUN ACTIVITIES', ribbonText:'', stamp:'' , pic:'dino' },
-  modernedu:{ label: 'Modern School — Workbooks',           a:'#fffcf5', b:'#e7e5e4', ink:'#263b56', sub:'#b45309', deco:'band',   letter:'clean',   plaque:'none', ribbon:false, badgeShape:'pill',  badge:'AGES 4–7', ribbonText:'', stamp:'' , pic:'owl' },
-  primary:  { label: 'Bold Primary Play — Kids',            a:'#287bc1', b:'#287bc1', ink:'#ffd44f', sub:'#ffffff', deco:'diagonal',letter:'giant',   plaque:'none', ribbon:true,  badgeShape:'burst', badge:'100+ ACTIVITIES', ribbonText:'MAZES • PUZZLES • DRAWING', stamp:'' , pic:'animals' },
+  rainbow:  { label: 'Rainbow Learning — Kids School',      a:'#fffdf8', b:'#f7d875', ink:'#253b63', sub:'#49365f', deco:'dots',   letter:'rounded', plaque:'none', ribbon:false, badgeShape:'pill',  badge:'AGES 4–7', ribbonText:'', stamp:'' , pic:'rainbow', fullPic:true },
+  kidspop:  { label: 'Kids Fun Pop — Activity Books',       a:'#00b4d8', b:'#0077b6', ink:'#ffbe0b', sub:'#ffffff', deco:'circles',letter:'sticker', plaque:'none', ribbon:false, badgeShape:'burst', badge:'50 FUN ACTIVITIES', ribbonText:'', stamp:'' , pic:'dino', fullPic:true },
+  modernedu:{ label: 'Modern School — Workbooks',           a:'#fffcf5', b:'#e7e5e4', ink:'#263b56', sub:'#b45309', deco:'band',   letter:'clean',   plaque:'none', ribbon:false, badgeShape:'pill',  badge:'AGES 4–7', ribbonText:'', stamp:'' , pic:'owl', fullPic:true },
+  primary:  { label: 'Bold Primary Play — Kids',            a:'#287bc1', b:'#287bc1', ink:'#ffd44f', sub:'#ffffff', deco:'diagonal',letter:'giant',   plaque:'none', ribbon:true,  badgeShape:'burst', badge:'100+ ACTIVITIES', ribbonText:'MAZES • PUZZLES • DRAWING', stamp:'' , pic:'animals', fullPic:true },
   cozy:     { label: 'Cozy Coloring — Adults',              a:'#faedcd', b:'#ccd5ae', ink:'#3d2c2e', sub:'#7c4a2d', deco:'frame',  letter:'elegant', plaque:'card', ribbon:false, badgeShape:'pill',  badge:'40 DESIGNS', ribbonText:'', stamp:'' , pic:'cozycat' },
   jewel:    { label: 'Jewel Dark — Coloring Premium',       a:'#240046', b:'#0b090a', ink:'#f9e596', sub:'#d4af37', deco:'frame',  letter:'gold',    plaque:'oval', ribbon:false, badgeShape:'pill',  badge:'50 DESIGNS', ribbonText:'', stamp:'' , pic:'mandala' },
   mystery:  { label: 'Mystery Case File — Puzzle Stories',  a:'#1e293b', b:'#0f172a', ink:'#f8fafc', sub:'#fca5a5', deco:'none',   letter:'typewriter', plaque:'none', ribbon:false, badgeShape:'none', badge:'', ribbonText:'', stamp:'TOP SECRET' },
@@ -327,6 +327,7 @@ function currentInputs(){
     fontFamily: FONT_FAMILIES[L.font], fontWeight: L.weight,
     effect: L.effect, sizeMode: L.sizeMode, caps: L.caps,
     plaque: st.plaque,
+    fullPic: !!st.fullPic,
     ribbonText: st.ribbon ? $('ribbonText').value.trim() : '',
     badgeText: st.badgeShape !== 'none' ? $('badgeText').value.trim() : '',
     badgeShape: st.badgeShape,
@@ -418,9 +419,32 @@ function drawWrap(ctx, S, inp, calc, withGuides){
   ctx.fillStyle = 'rgba(0,0,0,0.16)';
   ctx.fillRect(u(SP.x), 0, u(SP.w), u(coverH));
 
+  /* full-bleed picture covers (kids styles): the picture IS the front cover,
+     Gemini-style — art fills the whole front, words sit on top of the art */
+  const fullPic = !!(inp.fullPic && frontImage);
+  if (fullPic){
+    const iw = frontImage.naturalWidth, ih = frontImage.naturalHeight;
+    const pw = F.w + BLEED, ph = coverH;
+    const sc = Math.max(pw / iw, ph / ih);
+    const dw = iw * sc, dh = ih * sc;
+    ctx.save(); ctx.beginPath(); ctx.rect(u(F.x), 0, u(pw), u(ph)); ctx.clip();
+    ctx.drawImage(frontImage, u(F.x + (pw - dw) / 2), u((ph - dh) / 2), u(dw), u(dh));
+    /* soft scrims so the title (top) and author (bottom) always read clearly;
+       dark scrim behind light letters, white scrim behind dark letters */
+    const dark = hexLum(d.ink) > 0.45;
+    const scrimCol = dark ? '0,0,0' : '255,255,255';
+    const gTop = ctx.createLinearGradient(0, 0, 0, u(coverH * 0.52));
+    gTop.addColorStop(0, 'rgba(' + scrimCol + ',0.42)'); gTop.addColorStop(1, 'rgba(' + scrimCol + ',0)');
+    ctx.fillStyle = gTop; ctx.fillRect(u(F.x), 0, u(pw), u(coverH * 0.52));
+    const gBot = ctx.createLinearGradient(0, u(coverH * 0.74), 0, u(coverH));
+    gBot.addColorStop(0, 'rgba(' + scrimCol + ',0)'); gBot.addColorStop(1, 'rgba(' + scrimCol + ',0.42)');
+    ctx.fillStyle = gBot; ctx.fillRect(u(F.x), u(coverH * 0.74), u(pw), u(coverH * 0.26));
+    ctx.restore();
+  }
+
   /* decoration on the front panel */
   ctx.save(); ctx.beginPath(); ctx.rect(u(F.x), 0, u(F.w + BLEED), u(coverH)); ctx.clip();
-  if (inp.deco === 'band'){
+  if (!fullPic){ if (inp.deco === 'band'){
     ctx.fillStyle = 'rgba(255,255,255,0.13)';
     ctx.fillRect(u(F.x), u(coverH * 0.20), u(F.w + BLEED), u(coverH * 0.34));
   } else if (inp.deco === 'circles'){
@@ -450,10 +474,11 @@ function drawWrap(ctx, S, inp, calc, withGuides){
     ctx.strokeRect(u(F.x + SAFE_INSET), u(BLEED + SAFE_INSET), u(F.w - SAFE_INSET * 2), u(F.h - SAFE_INSET * 2));
     ctx.globalAlpha = 1;
   }
+  }
   ctx.restore();
 
   /* front image */
-  if (frontImage){
+  if (frontImage && !fullPic){
     const iw = frontImage.naturalWidth, ih = frontImage.naturalHeight;
     const bw = F.w * 0.62, bh = F.h * 0.30;
     const bx = F.x + (F.w - bw) / 2, by = BLEED + F.h * 0.60;
@@ -492,7 +517,7 @@ function drawWrap(ctx, S, inp, calc, withGuides){
   let blockH = tSize + tLines.length * tSize * 1.16 + (inp.subtitle ? 0.18 + subSize * 1.2 : 0);
   const blockTop = BLEED + F.h * (inp.ribbonText ? 0.17 : 0.13);
   /* keep the title block clear of the picture box */
-  if (frontImage){
+  if (frontImage && !fullPic){
     const picTop = BLEED + F.h * 0.60;
     let guard = 0;
     while (blockTop + blockH > picTop - 0.18 && tSize > 0.30 && guard++ < 14){
