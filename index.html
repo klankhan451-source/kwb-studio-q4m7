@@ -288,6 +288,12 @@ const STYLES = {
   jewel:    { label: 'Jewel Dark — Coloring Premium',       a:'#240046', b:'#0b090a', ink:'#f9e596', sub:'#d4af37', deco:'frame',  letter:'gold',    plaque:'oval', ribbon:false, badgeShape:'pill',  badge:'50 DESIGNS', ribbonText:'', stamp:'' , pic:'mandala' },
   mystery:  { label: 'Mystery Case File — Puzzle Stories',  a:'#1e293b', b:'#0f172a', ink:'#f8fafc', sub:'#fca5a5', deco:'none',   letter:'typewriter', plaque:'none', ribbon:false, badgeShape:'none', badge:'', ribbonText:'', stamp:'TOP SECRET' },
   christmas:{ label: 'Christmas Gift — Seasonal',           a:'#14532d', b:'#991b1b', ink:'#ffffff', sub:'#fde68a', deco:'dots',   letter:'elegant', plaque:'none', ribbon:true,  badgeShape:'pill',  badge:'FOR SENIORS', ribbonText:'PERFECT GIFT', stamp:'' , pic:'santa' },
+  botanical:{ label: 'Botanical Wellness — Journals',       a:'#efece6', b:'#d8e2dc', ink:'#263a29', sub:'#5c6f62', deco:'frame',  letter:'elegant', plaque:'card', ribbon:false, badgeShape:'pill',  badge:'GUIDED DAILY PROMPTS', ribbonText:'', stamp:'' , pic:'botanical' },
+  kawaii:   { label: 'Pastel Kawaii — Cute Coloring',       a:'#ffd6e8', b:'#d7e3fc', ink:'#5e2b97', sub:'#1d4ed8', deco:'stars',  letter:'sticker', plaque:'none', ribbon:false, badgeShape:'burst', badge:'50+ CUTE DRAWINGS', ribbonText:'', stamp:'' , pic:'kawaii', fullPic:true },
+  spooky:   { label: 'Spooky Gothic — Creepy Cute',         a:'#1e1035', b:'#0b0714', ink:'#ff9e00', sub:'#e0aaff', deco:'stars',  letter:'sticker', plaque:'oval', ribbon:false, badgeShape:'pill',  badge:'SPOOKY EDITION', ribbonText:'', stamp:'' , pic:'witchcat', fullPic:true },
+  sacred:   { label: 'Sacred Scripture — Devotional',       a:'#fbf7f0', b:'#eadbc8', ink:'#5c3a21', sub:'#8c6239', deco:'frame',  letter:'gold',    plaque:'none', ribbon:false, badgeShape:'pill',  badge:'52-WEEK STUDY', ribbonText:'', stamp:'' , pic:'bible' },
+  gamer:    { label: 'Neon Gamer — Cyber Activity',         a:'#0f172a', b:'#1e1b4b', ink:'#38bdf8', sub:'#facc15', deco:'diagonal',letter:'rounded', plaque:'oval', ribbon:false, badgeShape:'burst', badge:'LEVEL UP EDITION', ribbonText:'', stamp:'' , pic:'gamer', fullPic:true },
+  executive:{ label: 'Clean Executive — Planners & Notes',  a:'#1e3a5f', b:'#2b547e', ink:'#ffffff', sub:'#cbd5e1', deco:'band',   letter:'clean',   plaque:'none', ribbon:false, badgeShape:'none',  badge:'', ribbonText:'', stamp:'' , pic:'notebook' },
 };
 
 /* Back-cover content per audience family (Gemini spec: headline, description,
@@ -314,10 +320,29 @@ const BACK_FAMS = {
   seasonal:{ headline:'THE PERFECT CHRISTMAS GIFT!', cta:'Make someone smile this Christmas',
              features:['Festive puzzles and activities','Large, easy-to-read print','A wonderful gift for family and friends'],
              previews:[['grid','WORD SEARCH'],['sudoku','SUDOKU'],['art','FESTIVE FUN']] },
+  wellness:{ headline:'FIND YOUR CALM IN 5 MINUTES A DAY', cta:'Begin your calm today',
+             features:['150+ thoughtfully designed journal prompts','Undated layouts — start anytime','Space for gratitude, affirmations and mood tracking','A beautiful gift for someone you love'],
+             previews:[['art','PROMPTS'],['outline','JOURNAL'],['dots','TRACKERS']] },
+  kawaii:  { headline:'CUTE, CALM & TOTALLY ADDICTIVE!', cta:'Start coloring the cuteness today!',
+             features:['50+ adorable kawaii illustrations','One-sided pages to prevent bleed-through','Easy-to-color bold lines for ages 5+','Perfect for relaxing, gifting and creative fun'],
+             previews:[['art','COLORING'],['outline','DRAWINGS'],['dots','STICKERS']] },
+  spooky:  { headline:'GET READY FOR A SPOOKY-CUTE ADVENTURE!', cta:'Dare to color the cute and creepy!',
+             features:['60+ creepy-cute illustrations','Large, easy-to-color images for all ages','Perfect for Halloween parties and gifts','One-sided pages to prevent bleed-through'],
+             previews:[['art','COLORING'],['mandala','SPOOKY'],['outline','CREEPY CUTE']] },
+  faith:   { headline:'A YEAR OF FAITH, HOPE & DAILY ENCOURAGEMENT', cta:'Begin your year of faith today',
+             features:['52 weekly devotionals with Scripture and prayer','Guided journaling prompts for reflection','Beautiful, uplifting design for women of all ages','Perfect gift for birthdays, Mother\u2019s Day and Christmas'],
+             previews:[['art','DEVOTIONS'],['outline','PRAYERS'],['dots','REFLECTIONS']] },
+  gamer:   { headline:'THE ULTIMATE BOOK FOR YOUNG GAMERS', cta:'Press start — grab your copy today!',
+             features:['100+ mazes, puzzles and drawing challenges','Draw your own characters and game levels','Fun facts and trivia about your favorite games','Perfect gift for birthdays and holidays'],
+             previews:[['maze','MAZES'],['grid','PUZZLES'],['dots','CHALLENGES']] },
+  pro:     { headline:'DESIGNED FOR FOCUSED WORK & SERIOUS STUDY', cta:'Plan smarter, work better',
+             features:['120 pages of clean, college-ruled paper','Minimalist layout for notes, plans and to-do lists','Durable matte cover for daily use','Perfect size for work, school and university'],
+             previews:[['grid','NOTES'],['dots','PLANS'],['outline','IDEAS']] },
 };
 const STYLE_FAM = { boldbig:'seniors', retro:'seniors', collection:'puzzle', premium:'gift',
   rainbow:'kids', kidspop:'kids', modernedu:'kids', primary:'kids',
-  cozy:'coloring', jewel:'coloring', mystery:'mystery', christmas:'seasonal' };
+  cozy:'coloring', jewel:'coloring', mystery:'mystery', christmas:'seasonal',
+  botanical:'wellness', kawaii:'kawaii', spooky:'spooky', sacred:'faith', gamer:'gamer', executive:'pro' };
 
 /* ===== State ===== */
 const $ = id => document.getElementById(id);
@@ -679,7 +704,8 @@ function drawWrap(ctx, S, inp, calc, withGuides){
     ctx.strokeStyle = '#3d2c2e'; ctx.lineWidth = Math.max(1.2, u(0.02)); ctx.stroke();
   } else if (inp.plaque === 'oval'){
     ctx.save();
-    const oRx = Math.min(maxTextW / 2 + 0.28, F.w / 2 - 0.14), oRy = blockH / 2 + 0.55, oCy = blockTop + blockH / 2 + 0.10;
+    let widest = 0; for (const ln of tLines) widest = Math.max(widest, ctx.measureText(ln).width / S);
+    const oRx = Math.min(Math.max(widest / 2 + 0.34, blockH * 0.75), F.w / 2 - 0.14), oRy = blockH / 2 + 0.55, oCy = blockTop + blockH / 2 + 0.10;
     ctx.fillStyle = 'rgba(0,0,0,0.38)';
     ctx.beginPath(); ctx.ellipse(u(cxF), u(oCy), u(oRx), u(oRy), 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#d4af37'; ctx.lineWidth = Math.max(1.4, u(0.025)); ctx.stroke();
@@ -1015,6 +1041,12 @@ const PICS = {
   groovy:   { label: '🌼 Retro Groovy Kid', file: 'pic-groovy.jpg' },
   princess: { label: '👑 Princess & Castle', file: 'pic-princess.jpg' },
   dragon:   { label: '🐲 Baby Dragon', file: 'pic-dragon.jpg' },
+  botanical:{ label: '🌿 Botanical Wellness (journals)', file: 'pic-botanical.jpg' },
+  kawaii:   { label: '🍓 Kawaii Cuties (kids)', file: 'pic-kawaii.jpg' },
+  witchcat: { label: '🎃 Witch Cat (spooky cute)', file: 'pic-witchcat.jpg' },
+  bible:    { label: '🕊 Bible & Wheat (devotional)', file: 'pic-bible.jpg' },
+  gamer:    { label: '🎮 Neon Gamer', file: 'pic-gamer.jpg' },
+  notebook: { label: '🖊 Notebook & Pen (pro)', file: 'pic-notebook.jpg' },
 
 };
 fillSelect($('picPick'), PICS, p => p.label);
