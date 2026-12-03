@@ -133,8 +133,14 @@ Perfect for quiet afternoons, gifts, and anyone who loves a good puzzle.</textar
     <input type="number" id="pages" min="24" max="830" value="200">
     <label>Paper</label>
     <select id="paper"></select>
-    <label>🖼 Your picture (front cover)</label>
+    <label>🖼 Picture (front cover) — pick one</label>
+    <select id="picPick"></select>
+    <label>…or use your own picture</label>
     <input type="file" id="frontImg" accept="image/*">
+    <label>✨ Or let AI make a picture — type any book idea</label>
+    <input type="text" id="aiPrompt" placeholder="e.g. Pirate Adventure, Cat Yoga, Haunted House Puzzles">
+    <button id="aiBtn" type="button" style="width:100%;margin-top:8px;background:#7c3aed;">✨ Make my picture with AI</button>
+    <p class="hint" id="aiMsg">Type any idea — for kids or adults — and tap the button. It can take up to a minute.</p>
     <label class="check"><input type="checkbox" id="spineText" checked> Words on the spine (needs 80+ pages)</label>
     <label class="check"><input type="checkbox" id="guides" checked> Show guide lines</label>
     <label class="check"><input type="checkbox" id="barcodeBox" checked> White barcode box</label>
@@ -259,18 +265,18 @@ const LETTER_STYLES = {
 
 /* ===== Best-selling cover styles (from ChatGPT + Gemini market research, 2026-12-03) ===== */
 const STYLES = {
-  boldbig:  { label: '⭐ Bold Big Title — Seniors Puzzles', a:'#142b49', b:'#142b49', ink:'#ffffff', sub:'#ffd447', deco:'none',   letter:'giant',   plaque:'none', ribbon:true,  badgeShape:'burst', badge:'200+ PUZZLES', ribbonText:'LARGE PRINT', stamp:'' },
-  premium:  { label: 'Premium Elegant — Gift Books',        a:'#183d35', b:'#183d35', ink:'#f8f1e5', sub:'#d6b66f', deco:'frame',  letter:'elegant', plaque:'none', ribbon:false, badgeShape:'pill',  badge:'LARGE PRINT', ribbonText:'', stamp:'' },
-  retro:    { label: 'Nostalgic Retro — Seniors',           a:'#f6ebd5', b:'#efe0c3', ink:'#49382b', sub:'#397c78', deco:'stars',  letter:'elegant', plaque:'none', ribbon:true,  badgeShape:'pill',  badge:'100 PUZZLES', ribbonText:'LARGE PRINT', stamp:'' },
-  collection:{ label: 'Puzzle Collection — Mixed Puzzles', a:'#2467a6', b:'#147d83', ink:'#ffffff', sub:'#ffd45c', deco:'band',   letter:'giant',   plaque:'none', ribbon:false, badgeShape:'burst', badge:'150 PUZZLES', ribbonText:'', stamp:'' },
-  rainbow:  { label: 'Rainbow Learning — Kids School',      a:'#fffdf8', b:'#f7d875', ink:'#253b63', sub:'#49365f', deco:'dots',   letter:'rounded', plaque:'none', ribbon:false, badgeShape:'pill',  badge:'AGES 4–7', ribbonText:'', stamp:'' },
-  kidspop:  { label: 'Kids Fun Pop — Activity Books',       a:'#00b4d8', b:'#0077b6', ink:'#ffbe0b', sub:'#ffffff', deco:'circles',letter:'sticker', plaque:'none', ribbon:false, badgeShape:'burst', badge:'50 FUN ACTIVITIES', ribbonText:'', stamp:'' },
-  modernedu:{ label: 'Modern School — Workbooks',           a:'#fffcf5', b:'#e7e5e4', ink:'#263b56', sub:'#b45309', deco:'band',   letter:'clean',   plaque:'none', ribbon:false, badgeShape:'pill',  badge:'AGES 4–7', ribbonText:'', stamp:'' },
-  primary:  { label: 'Bold Primary Play — Kids',            a:'#287bc1', b:'#287bc1', ink:'#ffd44f', sub:'#ffffff', deco:'diagonal',letter:'giant',   plaque:'none', ribbon:true,  badgeShape:'burst', badge:'100+ ACTIVITIES', ribbonText:'MAZES • PUZZLES • DRAWING', stamp:'' },
-  cozy:     { label: 'Cozy Coloring — Adults',              a:'#faedcd', b:'#ccd5ae', ink:'#3d2c2e', sub:'#7c4a2d', deco:'frame',  letter:'elegant', plaque:'card', ribbon:false, badgeShape:'pill',  badge:'40 DESIGNS', ribbonText:'', stamp:'' },
-  jewel:    { label: 'Jewel Dark — Coloring Premium',       a:'#240046', b:'#0b090a', ink:'#f9e596', sub:'#d4af37', deco:'frame',  letter:'gold',    plaque:'oval', ribbon:false, badgeShape:'pill',  badge:'50 DESIGNS', ribbonText:'', stamp:'' },
+  boldbig:  { label: '⭐ Bold Big Title — Seniors Puzzles', a:'#142b49', b:'#142b49', ink:'#ffffff', sub:'#ffd447', deco:'none',   letter:'giant',   plaque:'none', ribbon:true,  badgeShape:'burst', badge:'200+ PUZZLES', ribbonText:'LARGE PRINT', stamp:'' , pic:'' },
+  premium:  { label: 'Premium Elegant — Gift Books',        a:'#183d35', b:'#183d35', ink:'#f8f1e5', sub:'#d6b66f', deco:'frame',  letter:'elegant', plaque:'none', ribbon:false, badgeShape:'pill',  badge:'LARGE PRINT', ribbonText:'', stamp:'' , pic:'' },
+  retro:    { label: 'Nostalgic Retro — Seniors',           a:'#f6ebd5', b:'#efe0c3', ink:'#49382b', sub:'#397c78', deco:'stars',  letter:'elegant', plaque:'none', ribbon:true,  badgeShape:'pill',  badge:'100 PUZZLES', ribbonText:'LARGE PRINT', stamp:'' , pic:'' },
+  collection:{ label: 'Puzzle Collection — Mixed Puzzles', a:'#2467a6', b:'#147d83', ink:'#ffffff', sub:'#ffd45c', deco:'band',   letter:'giant',   plaque:'none', ribbon:false, badgeShape:'burst', badge:'150 PUZZLES', ribbonText:'', stamp:'' , pic:'' },
+  rainbow:  { label: 'Rainbow Learning — Kids School',      a:'#fffdf8', b:'#f7d875', ink:'#253b63', sub:'#49365f', deco:'dots',   letter:'rounded', plaque:'none', ribbon:false, badgeShape:'pill',  badge:'AGES 4–7', ribbonText:'', stamp:'' , pic:'rainbow' },
+  kidspop:  { label: 'Kids Fun Pop — Activity Books',       a:'#00b4d8', b:'#0077b6', ink:'#ffbe0b', sub:'#ffffff', deco:'circles',letter:'sticker', plaque:'none', ribbon:false, badgeShape:'burst', badge:'50 FUN ACTIVITIES', ribbonText:'', stamp:'' , pic:'dino' },
+  modernedu:{ label: 'Modern School — Workbooks',           a:'#fffcf5', b:'#e7e5e4', ink:'#263b56', sub:'#b45309', deco:'band',   letter:'clean',   plaque:'none', ribbon:false, badgeShape:'pill',  badge:'AGES 4–7', ribbonText:'', stamp:'' , pic:'owl' },
+  primary:  { label: 'Bold Primary Play — Kids',            a:'#287bc1', b:'#287bc1', ink:'#ffd44f', sub:'#ffffff', deco:'diagonal',letter:'giant',   plaque:'none', ribbon:true,  badgeShape:'burst', badge:'100+ ACTIVITIES', ribbonText:'MAZES • PUZZLES • DRAWING', stamp:'' , pic:'animals' },
+  cozy:     { label: 'Cozy Coloring — Adults',              a:'#faedcd', b:'#ccd5ae', ink:'#3d2c2e', sub:'#7c4a2d', deco:'frame',  letter:'elegant', plaque:'card', ribbon:false, badgeShape:'pill',  badge:'40 DESIGNS', ribbonText:'', stamp:'' , pic:'cozycat' },
+  jewel:    { label: 'Jewel Dark — Coloring Premium',       a:'#240046', b:'#0b090a', ink:'#f9e596', sub:'#d4af37', deco:'frame',  letter:'gold',    plaque:'oval', ribbon:false, badgeShape:'pill',  badge:'50 DESIGNS', ribbonText:'', stamp:'' , pic:'mandala' },
   mystery:  { label: 'Mystery Case File — Puzzle Stories',  a:'#1e293b', b:'#0f172a', ink:'#f8fafc', sub:'#fca5a5', deco:'none',   letter:'typewriter', plaque:'none', ribbon:false, badgeShape:'none', badge:'', ribbonText:'', stamp:'TOP SECRET' },
-  christmas:{ label: 'Christmas Gift — Seasonal',           a:'#14532d', b:'#991b1b', ink:'#ffffff', sub:'#fde68a', deco:'dots',   letter:'elegant', plaque:'none', ribbon:true,  badgeShape:'pill',  badge:'FOR SENIORS', ribbonText:'PERFECT GIFT', stamp:'' },
+  christmas:{ label: 'Christmas Gift — Seasonal',           a:'#14532d', b:'#991b1b', ink:'#ffffff', sub:'#fde68a', deco:'dots',   letter:'elegant', plaque:'none', ribbon:true,  badgeShape:'pill',  badge:'FOR SENIORS', ribbonText:'PERFECT GIFT', stamp:'' , pic:'santa' },
 };
 
 /* ===== State ===== */
@@ -482,9 +488,20 @@ function drawWrap(ctx, S, inp, calc, withGuides){
     tSize *= 0.9;
     tLines = wrapLines(ctx, titleText, u(tSize), inp.fontWeight, inp.fontFamily, u(maxTextW));
   }
-  const subSize = tSize * 0.42;
-  const blockH = tSize + tLines.length * tSize * 1.16 + (inp.subtitle ? 0.18 + subSize * 1.2 : 0);
+  let subSize = tSize * 0.42;
+  let blockH = tSize + tLines.length * tSize * 1.16 + (inp.subtitle ? 0.18 + subSize * 1.2 : 0);
   const blockTop = BLEED + F.h * (inp.ribbonText ? 0.17 : 0.13);
+  /* keep the title block clear of the picture box */
+  if (frontImage){
+    const picTop = BLEED + F.h * 0.60;
+    let guard = 0;
+    while (blockTop + blockH > picTop - 0.18 && tSize > 0.30 && guard++ < 14){
+      tSize *= 0.92;
+      tLines = wrapLines(ctx, titleText, u(tSize), inp.fontWeight, inp.fontFamily, u(maxTextW));
+      subSize = tSize * 0.42;
+      blockH = tSize + tLines.length * tSize * 1.16 + (inp.subtitle ? 0.18 + subSize * 1.2 : 0);
+    }
+  }
   /* plaque behind the title */
   if (inp.plaque === 'card'){
     ctx.fillStyle = '#fffdf9';
@@ -713,6 +730,38 @@ TRIM_SIZES.forEach(t => { const o = document.createElement('option'); o.textCont
 Object.keys(PAPERS).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = PAPERS[k].label; $('paper').appendChild(o); });
 $('trim').selectedIndex = 12; $('paper').value = 'white'; $('style').value = 'boldbig'; $('design').value = 'ocean';
 
+
+const PICS = {
+  none:     { label: 'No picture', file: '' },
+  dino:     { label: '🦖 Dinosaur (kids coloring)', file: 'pic-dino.jpg' },
+  animals:  { label: '🐼 Cute Animals (young kids)', file: 'pic-animals.jpg' },
+  unicorn:  { label: '🦄 Unicorn (girls coloring)', file: 'pic-unicorn.jpg' },
+  space:    { label: '🚀 Space Adventure', file: 'pic-space.jpg' },
+  woodland: { label: '🦊 Woodland Friends', file: 'pic-woodland.jpg' },
+  vehicles: { label: '🚜 Vehicles & Trucks', file: 'pic-vehicles.jpg' },
+  ocean:    { label: '🐳 Ocean Animals', file: 'pic-ocean.jpg' },
+  rainbow:  { label: '🌈 Rainbow & Sun (school)', file: 'pic-rainbow.jpg' },
+  owl:      { label: '🦉 Teacher Owl (workbooks)', file: 'pic-owl.jpg' },
+  cozycat:  { label: '🐱 Cozy Cat (adult coloring)', file: 'pic-cozycat.jpg' },
+  mandala:  { label: '🔮 Jewel Mandala (premium coloring)', file: 'pic-mandala.jpg' },
+  santa:    { label: '🎅 Santa (Christmas)', file: 'pic-santa.jpg' },
+  boho:     { label: '🐰 Boho Bunny (soft premium)', file: 'pic-boho.jpg' },
+  groovy:   { label: '🌼 Retro Groovy Kid', file: 'pic-groovy.jpg' },
+  princess: { label: '👑 Princess & Castle', file: 'pic-princess.jpg' },
+  dragon:   { label: '🐲 Baby Dragon', file: 'pic-dragon.jpg' },
+
+};
+fillSelect($('picPick'), PICS, p => p.label);
+function loadPic(key){
+  const p = PICS[key];
+  if (!p || !p.file){ frontImage = null; render(); return; }
+  const img = new Image();
+  img.onload = () => { frontImage = img; render(); };
+  img.onerror = () => { frontImage = null; render(); };
+  img.src = p.file;
+}
+$('picPick').addEventListener('change', () => loadPic($('picPick').value));
+
 function applyStyle(){
   const st = STYLES[$('style').value];
   colorNameTouched = false; customColorsTouched = false;
@@ -722,6 +771,8 @@ function applyStyle(){
   stampTextFromStyle = st.stamp || '';
   $('deco').value = 'auto'; $('letterStyle').value = 'auto'; $('inkPick').value = 'auto';
   $('colorAny').value = st.a;
+  $('picPick').value = st.pic || 'none';
+  loadPic($('picPick').value);
   render();
 }
 $('style').addEventListener('change', applyStyle);
@@ -749,6 +800,41 @@ $('frontImg').addEventListener('change', e => {
 ['title','subtitle','author','blurb','pages','paper','badgeText','ribbonText','letterStyle','deco','inkPick','spineText','guides','barcodeBox','trimW','trimH']
   .forEach(id => { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
 window.addEventListener('resize', render);
+const AI_SUFFIX = {
+  kids: "children's book cover illustration, one big friendly main character in the center, bold outlines, bright cheerful colors, no text, no words, no letters",
+  coloring: "beautiful detailed cover illustration, rich warm colors, one clear main subject in the center, no text, no words, no letters",
+  adult: "professional book cover illustration, one clear main subject in the center, rich colors, no text, no words, no letters"
+};
+function aiFamily(){
+  const s = $('style').value;
+  if (['rainbow','kidspop','modernedu','primary'].includes(s)) return 'kids';
+  if (['cozy','jewel'].includes(s)) return 'coloring';
+  return 'adult';
+}
+$('aiBtn').addEventListener('click', async () => {
+  const idea = ($('aiPrompt').value || '').trim() || ($('title').value || '').trim();
+  const msg = $('aiMsg'), btn = $('aiBtn');
+  if (!idea){ msg.textContent = 'Type a book idea first — for example: Pirate Adventure'; return; }
+  btn.disabled = true; btn.textContent = '✨ Making your picture… please wait';
+  msg.textContent = 'The AI is drawing “' + idea + '” — this can take up to a minute.';
+  const prompt = idea + ', ' + AI_SUFFIX[aiFamily()];
+  const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=1024&height=768&nologo=true&seed=' + Math.floor(Math.random() * 99999);
+  try {
+    const ctrl = ('AbortController' in window) ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 120000) : null;
+    const resp = await fetch(url, ctrl ? { signal: ctrl.signal } : {});
+    if (timer) clearTimeout(timer);
+    if (!resp.ok) throw new Error('bad status');
+    const blob = await resp.blob();
+    const img = new Image();
+    img.onload = () => { frontImage = img; render(); msg.textContent = '✅ Your AI picture is on the cover! Not the one? Tap the button again for a new one.'; btn.disabled = false; btn.textContent = '✨ Make my picture with AI'; };
+    img.onerror = () => { throw new Error('image load'); };
+    img.src = URL.createObjectURL(blob);
+  } catch(e) {
+    msg.textContent = '⚠️ The picture maker is busy right now. Wait a moment and tap again — or pick a ready picture above.';
+    btn.disabled = false; btn.textContent = '✨ Make my picture with AI';
+  }
+});
 $('generateBtn').addEventListener('click', () => {
   render();
   const b = $('generateBtn');
