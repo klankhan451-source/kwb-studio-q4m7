@@ -291,6 +291,7 @@ function currentInputs(){
   if (customColorsTouched){ d.a = $('colorA').value; d.b = $('colorB').value; }
   if (inkNameTouched && $('inkPick').value !== 'auto'){ d.ink = $('inkPick').value; d.sub = $('inkPick').value; }
   if (inkColorTouched){ d.ink = $('inkColor').value; d.sub = $('inkColor').value; }
+  if (st.plaque === 'card' && !inkNameTouched && !inkColorTouched){ d.ink = '#3d2c2e'; d.sub = '#7c4a2d'; }
   const letterKey = $('letterStyle').value !== 'auto' ? $('letterStyle').value : st.letter;
   const L = LETTER_STYLES[letterKey] || LETTER_STYLES.giant;
   return {
@@ -469,7 +470,7 @@ function drawWrap(ctx, S, inp, calc, withGuides){
     tLines = wrapLines(ctx, titleText, u(tSize), inp.fontWeight, inp.fontFamily, u(maxTextW));
   }
   const subSize = tSize * 0.42;
-  const blockH = tLines.length * tSize * 1.16 + (inp.subtitle ? 0.34 + subSize * 1.25 : 0);
+  const blockH = tSize + tLines.length * tSize * 1.16 + (inp.subtitle ? 0.18 + subSize * 1.2 : 0);
   const blockTop = BLEED + F.h * (inp.ribbonText ? 0.17 : 0.13);
   /* plaque behind the title */
   if (inp.plaque === 'card'){
