@@ -142,6 +142,8 @@ Perfect for quiet afternoons, gifts, and anyone who loves a good puzzle.</textar
       <div><label>Own color 1</label><input type="color" id="colorA" value="#142b49"></div>
       <div><label>Own color 2</label><input type="color" id="colorB" value="#142b49"></div>
     </div>
+    <button id="generateBtn" style="width:100%;margin-top:18px;font-size:20px;padding:17px;background:#16a34a;">🎨 GENERATE MY COVER</button>
+    <p class="hint" style="text-align:center;">Pick a style, colors and words above, then press Generate — your cover appears beside here (below on a phone).</p>
   </div>
   <div class="panel stage">
     <div class="results">
@@ -733,6 +735,13 @@ $('frontImg').addEventListener('change', e => {
 ['title','subtitle','author','blurb','pages','paper','badgeText','ribbonText','letterStyle','deco','inkPick','spineText','guides','barcodeBox','trimW','trimH']
   .forEach(id => { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
 window.addEventListener('resize', render);
+$('generateBtn').addEventListener('click', () => {
+  render();
+  const b = $('generateBtn');
+  b.textContent = '✅ Your cover is ready — look below!';
+  setTimeout(() => { b.textContent = '🎨 GENERATE MY COVER'; }, 2200);
+  preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 applyStyle();
 </script>
 <script>
