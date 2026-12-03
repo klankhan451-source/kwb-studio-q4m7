@@ -281,17 +281,17 @@ const STYLES = {
   premium:  { label: 'Premium Elegant — Gift Books',        a:'#183d35', b:'#122e28', ink:'#f8f1e5', sub:'#d6b66f', deco:'frame',  letter:'gold',    plaque:'none', ribbon:false, badgeShape:'line',  badge:'KEEPSAKE EDITION', ribbonText:'', stamp:'' , pic:'', frame2:true },
   retro:    { label: 'Nostalgic Retro — Seniors',           a:'#f3e5c8', b:'#ecd9ae', ink:'#5b3a29', sub:'#b4552d', deco:'dots',   letter:'elegant', plaque:'none', ribbon:true,  badgeShape:'seal',  badge:'200 PUZZLES', ribbonText:'LARGE PRINT', stamp:'' , pic:'', layout:'panel', panelKind:'sudoku' },
   collection:{ label: 'Puzzle Collection — Mixed Puzzles', a:'#2467a6', b:'#147d83', ink:'#ffffff', sub:'#ffd45c', deco:'none',   letter:'giant',   plaque:'none', ribbon:false, badgeShape:'burst', badge:'150 PUZZLES', ribbonText:'', stamp:'' , pic:'', layout:'panel', panelKind:'mix' },
-  rainbow:  { label: 'Rainbow Learning — Kids School',      a:'#fffdf8', b:'#f7d875', ink:'#253b63', sub:'#49365f', deco:'dots',   letter:'rounded', plaque:'none', ribbon:false, badgeShape:'pill',  badge:'AGES 4-8', ribbonText:'', stamp:'' , pic:'rainbow', fullPic:true, previews:[['words','FIRST WORDS'],['art','PICTURES'],['dots','DOT-TO-DOT']] },
-  kidspop:  { label: 'Kids Fun Pop — Activity Books',       a:'#00b4d8', b:'#0077b6', ink:'#ffbe0b', sub:'#ffffff', deco:'circles',letter:'sticker', plaque:'none', ribbon:false, badgeShape:'burst', badge:'50 FUN ACTIVITIES', ribbonText:'', stamp:'' , pic:'dino', fullPic:true },
-  modernedu:{ label: 'Modern School — Workbooks',           a:'#fffcf5', b:'#e7e5e4', ink:'#263b56', sub:'#b45309', deco:'band',   letter:'clean',   plaque:'none', ribbon:false, badgeShape:'pill',  badge:'AGES 4–7', ribbonText:'', stamp:'' , pic:'owl', fullPic:true, trace:true, previews:[['words','TRACE LETTERS'],['grid','WORDS'],['dots','DOT-TO-DOT']] },
-  primary:  { label: 'Bold Primary Play — Kids',            a:'#287bc1', b:'#287bc1', ink:'#173a7a', sub:'#c2410c', deco:'none',   letter:'rounded', plaque:'none', ribbon:false, badgeShape:'burst', badge:'100+ ACTIVITIES', ribbonText:'', stamp:'' , pic:'animalssky', fullPic:true },
+  rainbow:  { anchor:'bottom', label: 'Rainbow Learning — Kids School',      a:'#fffdf8', b:'#f7d875', ink:'#253b63', sub:'#49365f', deco:'dots',   letter:'rounded', plaque:'none', ribbon:false, badgeShape:'pill',  badge:'AGES 4-8', ribbonText:'', stamp:'' , pic:'rainbow', fullPic:true, previews:[['words','FIRST WORDS'],['art','PICTURES'],['dots','DOT-TO-DOT']] },
+  kidspop:  { anchor:'bottom', anchorX:0.9, tCap:0.80, label: 'Kids Fun Pop — Activity Books',       a:'#00b4d8', b:'#0077b6', ink:'#ffbe0b', sub:'#ffffff', deco:'circles',letter:'sticker', plaque:'none', ribbon:false, badgeShape:'burst', badge:'50 FUN ACTIVITIES', ribbonText:'', stamp:'' , pic:'dino', fullPic:true },
+  modernedu:{ anchor:'bottom', label: 'Modern School — Workbooks',           a:'#fffcf5', b:'#e7e5e4', ink:'#263b56', sub:'#b45309', deco:'band',   letter:'clean',   plaque:'none', ribbon:false, badgeShape:'pill',  badge:'AGES 4–7', ribbonText:'', stamp:'' , pic:'owl', fullPic:true, trace:true, previews:[['words','TRACE LETTERS'],['grid','WORDS'],['dots','DOT-TO-DOT']] },
+  primary:  { anchor:'bottom', label: 'Bold Primary Play — Kids',            a:'#287bc1', b:'#287bc1', ink:'#173a7a', sub:'#c2410c', deco:'none',   letter:'rounded', plaque:'none', ribbon:false, badgeShape:'burst', badge:'100+ ACTIVITIES', ribbonText:'', stamp:'' , pic:'animalssky', fullPic:true },
   cozy:     { label: 'Cozy Coloring — Adults',              a:'#faedcd', b:'#ccd5ae', ink:'#3d2c2e', sub:'#7c4a2d', deco:'none',   letter:'elegant', plaque:'none', ribbon:false, badgeShape:'seal',  badge:'40 DESIGNS', ribbonText:'', stamp:'' , pic:'cozycat', fullPic:true },
   jewel:    { label: 'Jewel Dark — Coloring Premium',       a:'#240046', b:'#0b090a', ink:'#f9e596', sub:'#d4af37', deco:'none',   letter:'gold',    plaque:'none', ribbon:false, badgeShape:'seal',  badge:'50 DESIGNS', ribbonText:'', stamp:'' , pic:'mandala', fullPic:true },
   mystery:  { label: 'Mystery Case File — Puzzle Stories',  a:'#16283f', b:'#0c1626', ink:'#20242c', sub:'#6b4f2e', deco:'none',   letter:'typewriter', plaque:'strip', ribbon:false, badgeShape:'none', badge:'', ribbonText:'', stamp:'UNSOLVED', pic:'mansion', layout:'folder', caseNo:'CASE NO. #1984-09B', frontBanner:'CAN YOU CATCH THE KILLER?' },
-  christmas:{ label: 'Christmas Gift — Seasonal',           a:'#14532d', b:'#991b1b', ink:'#ffffff', sub:'#fde68a', deco:'none',   letter:'rounded', plaque:'none', ribbon:true,  badgeShape:'seal',  badge:'FUN FOR ALL AGES', ribbonText:'PERFECT GIFT', stamp:'' , pic:'santa', fullPic:true },
-  botanical:{ label: 'Botanical Wellness — Journals',       a:'#efece6', b:'#d8e2dc', ink:'#263a29', sub:'#5c6f62', deco:'none',   letter:'elegant', plaque:'none', ribbon:false, badgeShape:'line',  badge:'GUIDED DAILY PROMPTS', ribbonText:'', stamp:'' , pic:'wreath', layout:'center' },
-  kawaii:   { label: 'Pastel Kawaii — Cute Coloring',       a:'#ffd6e8', b:'#d7e3fc', ink:'#5e2b97', sub:'#1d4ed8', deco:'stars',  letter:'sticker', plaque:'none', ribbon:false, badgeShape:'burst', badge:'50+ CUTE DRAWINGS', ribbonText:'', stamp:'' , pic:'kawaii', fullPic:true },
-  spooky:   { label: 'Spooky Gothic — Creepy Cute',         a:'#1e1035', b:'#0b0714', ink:'#ff9e00', sub:'#e0aaff', deco:'stars',  letter:'sticker', plaque:'none', ribbon:false, badgeShape:'burst', badge:'SPOOKY EDITION', ribbonText:'', stamp:'' , pic:'witchcat', fullPic:true },
+  christmas:{ anchor:'bottom', label: 'Christmas Gift — Seasonal',           a:'#14532d', b:'#991b1b', ink:'#ffffff', sub:'#fde68a', deco:'none',   letter:'rounded', plaque:'none', ribbon:true,  badgeShape:'seal',  badge:'FUN FOR ALL AGES', ribbonText:'PERFECT GIFT', stamp:'' , pic:'santa', fullPic:true },
+  botanical:{ label: 'Botanical Wellness — Journals',       a:'#efece6', b:'#d8e2dc', ink:'#263a29', sub:'#33503f', deco:'none',   letter:'elegant', plaque:'none', ribbon:false, badgeShape:'line',  badge:'GUIDED DAILY PROMPTS', ribbonText:'', stamp:'' , pic:'wreath', layout:'center' },
+  kawaii:   { anchor:0.82, label: 'Pastel Kawaii — Cute Coloring',       a:'#ffd6e8', b:'#d7e3fc', ink:'#5e2b97', sub:'#1d4ed8', deco:'stars',  letter:'sticker', plaque:'none', ribbon:false, badgeShape:'burst', badge:'50+ CUTE DRAWINGS', ribbonText:'', stamp:'' , pic:'kawaii', fullPic:true },
+  spooky:   { anchor:'bottom', label: 'Spooky Gothic — Creepy Cute',         a:'#1e1035', b:'#0b0714', ink:'#ff9e00', sub:'#e0aaff', deco:'stars',  letter:'sticker', plaque:'none', ribbon:false, badgeShape:'burst', badge:'SPOOKY EDITION', ribbonText:'', stamp:'' , pic:'witchcat', fullPic:true },
   sacred:   { label: 'Sacred Scripture — Devotional',       a:'#fbf7f0', b:'#eadbc8', ink:'#1f2442', sub:'#8c6239', deco:'none',   letter:'elegant', plaque:'none', ribbon:false, badgeShape:'none',  badge:'', ribbonText:'', stamp:'' , pic:'sunbeams', fullPic:true },
   gamer:    { label: 'Neon Gamer — Cyber Activity',         a:'#0f172a', b:'#1e1b4b', ink:'#ffffff', sub:'#facc15', deco:'none',   letter:'neon',    plaque:'none', ribbon:false, badgeShape:'burst', badge:'LEVEL UP EDITION', ribbonText:'', stamp:'' , pic:'gamer', fullPic:true },
   executive:{ label: 'Clean Executive — Planners & Notes',  a:'#1e3a5f', b:'#2b547e', ink:'#ffffff', sub:'#d6b66f', deco:'none',   letter:'gold',    plaque:'band', ribbon:false, badgeShape:'line',  badge:'120 PAGES • COLLEGE RULED', ribbonText:'', stamp:'' , pic:'notebook', layout:'band', medallion:'#152a4a', fullPic:true },
@@ -389,7 +389,7 @@ function currentInputs(){
     cta: $('ctaLine').value.trim(),
     publisher: $('publisher').value.trim(),
     previews: st.previews || (BACK_FAMS[STYLE_FAM[$('style').value] || 'puzzle'] || {}).previews || [],
-    trace: !!st.trace, frontBanner: st.frontBanner || '', caseNo: st.caseNo || '', panelKind: st.panelKind || '', frame2: !!st.frame2,
+    trace: !!st.trace, anchor: st.anchor || '', anchorX: (typeof st.anchorX === 'number' ? st.anchorX : null), tCap: st.tCap || 0, frontBanner: st.frontBanner || '', caseNo: st.caseNo || '', panelKind: st.panelKind || '', frame2: !!st.frame2,
     trimW: custom ? parseFloat($('trimW').value) || 8.5 : trimSel.w,
     trimH: custom ? parseFloat($('trimH').value) || 11 : trimSel.h,
     pages: Math.max(1, parseInt($('pages').value) || 24),
@@ -499,7 +499,8 @@ function drawPreviewCard(ctx, u, cx, cy, w, h, kind, angle, img, seed){
   if (kind === 'art'){
     if (img){
       const iw = img.naturalWidth, ih = img.naturalHeight, sc = Math.max(w / iw, h / ih);
-      ctx.drawImage(img, u(L + (w - iw * sc) / 2), u(T + (h - ih * sc) / 2), u(iw * sc), u(ih * sc));
+      const oyP = (iw / ih < w / h) ? (h - ih * sc) : (h - ih * sc) / 2;
+      ctx.drawImage(img, u(L + (w - iw * sc) / 2), u(T + oyP), u(iw * sc), u(ih * sc));
     } else {
       ctx.fillStyle = '#fde68a'; ctx.fillRect(u(L), u(T), u(w), u(h));
       ctx.fillStyle = '#f59e0b'; starPath(ctx, 0, 0, 5, u(w * 0.26), u(w * 0.12)); ctx.fill();
@@ -629,7 +630,10 @@ function drawWrap(ctx, S, inp, calc, withGuides){
     const sc = Math.max(pw / iw, ph / ih);
     const dw = iw * sc, dh = ih * sc;
     ctx.save(); ctx.beginPath(); ctx.rect(u(F.x), 0, u(pw), u(ph)); ctx.clip();
-    ctx.drawImage(frontImage, u(F.x + (pw - dw) / 2), u((ph - dh) / 2), u(dw), u(dh));
+    const aFrac = inp.anchor === 'bottom' ? 1 : (inp.anchor === 'top' ? 0 : (typeof inp.anchor === 'number' ? inp.anchor : 0.5));
+    const oyA = (ph - dh) * aFrac;
+    const oxA = (typeof inp.anchorX === 'number') ? (pw - dw) * inp.anchorX : (pw - dw) / 2;
+    ctx.drawImage(frontImage, u(F.x + oxA), u(oyA), u(dw), u(dh));
     /* soft scrims so the title (top) and author (bottom) always read clearly;
        dark scrim behind light letters, white scrim behind dark letters.
        Only for the plain art layout — card/oval/band layouts carry their own panels */
@@ -781,6 +785,7 @@ function drawWrap(ctx, S, inp, calc, withGuides){
     tLines = wrapLines(ctx, titleText, u(tSize), inp.fontWeight, inp.fontFamily, u(maxTextW));
   }
   if (layout === 'panel' && tSize > 0.88){ tSize = 0.88; tLines = wrapLines(ctx, titleText, u(tSize), inp.fontWeight, inp.fontFamily, u(maxTextW)); }
+  if (inp.tCap && tSize > inp.tCap){ tSize = inp.tCap; tLines = wrapLines(ctx, titleText, u(tSize), inp.fontWeight, inp.fontFamily, u(maxTextW)); }
   let subSize = tSize * 0.42;
   let blockH = tSize + tLines.length * tSize * 1.16 + (inp.subtitle ? 0.18 + subSize * 1.2 : 0);
   if (inp.subtitle){
@@ -830,10 +835,6 @@ function drawWrap(ctx, S, inp, calc, withGuides){
     ctx.lineWidth = Math.max(0.8, u(0.012)); ctx.stroke();
     ctx.restore();
   }
-  if (inp.trace){
-    ctx.fillStyle = 'rgba(255,255,255,0.95)';
-    rr(ctx, u(cxF - maxTextW / 2 - 0.25), u(blockTop - 0.18), u(maxTextW + 0.5), u(tSize + tLines.length * tSize * 1.16 + 0.08), u(0.14)); ctx.fill();
-  }
   let ty = blockTop + tSize;
   for (const line of tLines){ styledLine(ctx, line, u(cxF), u(ty), u(tSize), inp); ty += tSize * 1.16; }
   if (inp.subtitle){
@@ -846,6 +847,14 @@ function drawWrap(ctx, S, inp, calc, withGuides){
       const pillW = Math.min(widest + 0.55, maxTextW + 0.3), pillH = (sLines.length - 1) * subSize * 1.25 + subSize + 0.34;
       ctx.fillStyle = 'rgba(255,255,255,0.93)';
       rr(ctx, u(cxF - pillW / 2), u(ty + 0.10 - subSize * 0.60), u(pillW), u(pillH), u(0.17)); ctx.fill();
+    }
+    if (!fullPic && layout === 'center'){
+      /* soft cream wash behind the subtitle so it stays readable over wreath leaves */
+      ctx.font = '600 ' + u(subSize) + 'px ' + inp.fontFamily;
+      let widestC = 0; for (const ln of sLines) widestC = Math.max(widestC, ctx.measureText(ln).width / S);
+      const bwC = Math.min(widestC + 0.55, maxTextW + 0.3), bhC = (sLines.length - 1) * subSize * 1.25 + subSize + 0.34;
+      ctx.fillStyle = 'rgba(255,253,246,0.85)';
+      rr(ctx, u(cxF - bwC / 2), u(ty + 0.10 - subSize * 0.60), u(bwC), u(bhC), u(0.17)); ctx.fill();
     }
     ty += 0.10;
     for (const line of sLines){
