@@ -123,6 +123,17 @@
     <textarea id="blurb">Hours of relaxing fun! Inside this book you will find a collection of carefully made puzzles designed to keep your mind sharp and your evenings calm.
 
 Perfect for quiet afternoons, gifts, and anyone who loves a good puzzle.</textarea>
+    <label>📣 Back cover headline</label>
+    <input type="text" id="backHeadline" value="KEEP YOUR MIND SHARP & RELAXED">
+    <label>✓ Back cover features (one per line)</label>
+    <textarea id="features" rows="4">Extra-large, easy-to-read print
+Solutions included at the back
+One puzzle per page — no eye strain
+A perfect gift for Mom, Dad & Grandparents</textarea>
+    <label>👉 Back cover call to action</label>
+    <input type="text" id="ctaLine" value="A perfect gift for relaxation and brain health">
+    <label>🏢 Publisher name</label>
+    <input type="text" id="publisher" value="Songlap Press">
     <label>📏 Book size</label>
     <select id="trim"></select>
     <div class="row" id="customTrim" style="display:none; margin-top:8px;">
@@ -279,6 +290,35 @@ const STYLES = {
   christmas:{ label: 'Christmas Gift — Seasonal',           a:'#14532d', b:'#991b1b', ink:'#ffffff', sub:'#fde68a', deco:'dots',   letter:'elegant', plaque:'none', ribbon:true,  badgeShape:'pill',  badge:'FOR SENIORS', ribbonText:'PERFECT GIFT', stamp:'' , pic:'santa' },
 };
 
+/* Back-cover content per audience family (Gemini spec: headline, description,
+   3 interior previews, feature checklist, CTA, publisher, barcode) */
+const BACK_FAMS = {
+  kids:    { headline:'HOURS OF SCREEN-FREE FUN!', cta:'Grab your crayons and start the adventure today!',
+             features:['50+ fun pages to color, trace and play','Single-sided pages — no bleed-through','Big, bold lines — easy for little hands','Large 8.5 x 11 pages, perfect for kids','Great for home, travel and rainy days'],
+             previews:[['art','COLORING'],['maze','MAZES'],['dots','DOT-TO-DOT']] },
+  seniors: { headline:'KEEP YOUR MIND SHARP & RELAXED', cta:'A perfect gift for relaxation and brain health',
+             features:['Extra-large, easy-to-read print','Solutions included at the back','One puzzle per page — no eye strain','A perfect gift for Mom, Dad & Grandparents'],
+             previews:[['grid','WORD SEARCH'],['sudoku','SUDOKU'],['cross','CROSSWORD']] },
+  puzzle:  { headline:'HOURS OF PUZZLE FUN!', cta:'Start solving today!',
+             features:['Word search, sudoku and crosswords','Solutions included at the back','One puzzle per page','Hours of relaxing brain exercise'],
+             previews:[['grid','WORD SEARCH'],['sudoku','SUDOKU'],['cross','CROSSWORD']] },
+  coloring:{ headline:'RELAX, COLOR & UNWIND', cta:'Pick up your pencils and unwind',
+             features:['Single-sided pages — no bleed-through','Bold, clear outlines — easy to color','Beautiful designs for stress relief','A perfect gift for coloring lovers'],
+             previews:[['art','DESIGNS'],['mandala','MANDALAS'],['outline','PATTERNS']] },
+  gift:    { headline:'A GIFT TO TREASURE', cta:'Share the joy of a good book',
+             features:['Beautifully designed pages','Premium quality print','A thoughtful gift for any occasion'],
+             previews:[['art','LOOK INSIDE'],['grid','PUZZLES'],['outline','DESIGNS']] },
+  mystery: { headline:'CAN YOU SOLVE THE CASE?', cta:'Your first case is waiting inside',
+             features:['100 case files to crack','Study the clues, name the culprit','Answers revealed at the back','Perfect for mystery lovers'],
+             previews:[['grid','CASE FILES'],['maze','CLUES'],['dots','EVIDENCE']] },
+  seasonal:{ headline:'THE PERFECT CHRISTMAS GIFT!', cta:'Make someone smile this Christmas',
+             features:['Festive puzzles and activities','Large, easy-to-read print','A wonderful gift for family and friends'],
+             previews:[['grid','WORD SEARCH'],['sudoku','SUDOKU'],['art','FESTIVE FUN']] },
+};
+const STYLE_FAM = { boldbig:'seniors', retro:'seniors', collection:'puzzle', premium:'gift',
+  rainbow:'kids', kidspop:'kids', modernedu:'kids', primary:'kids',
+  cozy:'coloring', jewel:'coloring', mystery:'mystery', christmas:'seasonal' };
+
 /* ===== State ===== */
 const $ = id => document.getElementById(id);
 let frontImage = null;
@@ -318,6 +358,11 @@ function currentInputs(){
     subtitle: $('subtitle').value.trim(),
     author: $('author').value.trim(),
     blurb: $('blurb').value,
+    backHeadline: $('backHeadline').value.trim(),
+    features: $('features').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 5),
+    cta: $('ctaLine').value.trim(),
+    publisher: $('publisher').value.trim(),
+    previews: (BACK_FAMS[STYLE_FAM[$('style').value] || 'puzzle'] || {}).previews || [],
     trimW: custom ? parseFloat($('trimW').value) || 8.5 : trimSel.w,
     trimH: custom ? parseFloat($('trimH').value) || 11 : trimSel.h,
     pages: Math.max(1, parseInt($('pages').value) || 24),
@@ -404,6 +449,106 @@ function wrapLines(ctx, text, size, weight, family, maxW){
 }
 
 /* ===== Wrap renderer ===== */
+function sRand(seed){ let s = seed * 7919 + 13; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+/* one tilted "interior preview" card for the back cover (Gemini spec) */
+function drawPreviewCard(ctx, u, cx, cy, w, h, kind, angle, img, seed){
+  const rnd = sRand(seed);
+  ctx.save();
+  ctx.translate(u(cx), u(cy)); ctx.rotate(angle);
+  ctx.shadowColor = 'rgba(0,0,0,0.30)'; ctx.shadowBlur = u(0.09); ctx.shadowOffsetY = u(0.045);
+  ctx.fillStyle = '#ffffff';
+  rr(ctx, u(-w / 2), u(-h / 2), u(w), u(h), u(0.05)); ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.save(); rr(ctx, u(-w / 2), u(-h / 2), u(w), u(h), u(0.05)); ctx.clip();
+  const L = -w / 2, T = -h / 2;
+  if (kind === 'art'){
+    if (img){
+      const iw = img.naturalWidth, ih = img.naturalHeight, sc = Math.max(w / iw, h / ih);
+      ctx.drawImage(img, u(L + (w - iw * sc) / 2), u(T + (h - ih * sc) / 2), u(iw * sc), u(ih * sc));
+    } else {
+      ctx.fillStyle = '#fde68a'; ctx.fillRect(u(L), u(T), u(w), u(h));
+      ctx.fillStyle = '#f59e0b'; starPath(ctx, 0, 0, 5, u(w * 0.26), u(w * 0.12)); ctx.fill();
+    }
+  } else if (kind === 'grid' || kind === 'cross'){
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(u(L), u(T), u(w), u(h));
+    const cell = 0.17, cols = Math.floor(w / cell), rows = Math.floor(h / cell);
+    const ox = L + (w - cols * cell) / 2, oy = T + (h - rows * cell) / 2;
+    if (kind === 'grid'){
+      ctx.font = '700 ' + u(0.125) + 'px "Courier New", monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#4b5563';
+      const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+        ctx.fillText(ABC[Math.floor(rnd() * 26)], u(ox + (c + 0.5) * cell), u(oy + (r + 0.72) * cell));
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = Math.max(1, u(0.022));
+      ctx.beginPath(); ctx.ellipse(u(ox + cell * 3.5), u(oy + cell * 1.5), u(cell * 2.1), u(cell * 0.62), 0, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++){
+        if (rnd() < 0.34){ ctx.fillStyle = '#1f2937'; ctx.fillRect(u(ox + c * cell), u(oy + r * cell), u(cell), u(cell)); }
+        ctx.strokeStyle = '#d1d5db'; ctx.lineWidth = 1; ctx.strokeRect(u(ox + c * cell), u(oy + r * cell), u(cell), u(cell));
+      }
+    }
+  } else if (kind === 'sudoku'){
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(u(L), u(T), u(w), u(h));
+    const sz = Math.min(w, h) * 0.92, cell = sz / 9, ox = -sz / 2, oy = -sz / 2;
+    ctx.font = '700 ' + u(cell * 0.68) + 'px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#1f2937';
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++){
+      ctx.strokeStyle = '#c8cdd4'; ctx.lineWidth = 1; ctx.strokeRect(u(ox + c * cell), u(oy + r * cell), u(cell), u(cell));
+      if (rnd() < 0.30) ctx.fillText(String(1 + Math.floor(rnd() * 9)), u(ox + (c + 0.5) * cell), u(oy + (r + 0.72) * cell));
+    }
+    ctx.strokeStyle = '#374151'; ctx.lineWidth = Math.max(1.2, u(0.02)); ctx.strokeRect(u(ox), u(oy), u(sz), u(sz));
+    for (let i = 1; i < 3; i++){
+      ctx.beginPath(); ctx.moveTo(u(ox + i * 3 * cell), u(oy)); ctx.lineTo(u(ox + i * 3 * cell), u(oy + sz)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(u(ox), u(oy + i * 3 * cell)); ctx.lineTo(u(ox + sz), u(oy + i * 3 * cell)); ctx.stroke();
+    }
+  } else if (kind === 'maze'){
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(u(L), u(T), u(w), u(h));
+    const cols = 9, rows = 7, cw2 = w / cols, ch2 = h / rows;
+    ctx.strokeStyle = '#374151'; ctx.lineWidth = Math.max(1.2, u(0.028));
+    ctx.strokeRect(u(L), u(T), u(w), u(h));
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++){
+      ctx.beginPath();
+      if (rnd() < 0.55 && c < cols - 1){ ctx.moveTo(u(L + (c + 1) * cw2), u(T + r * ch2)); ctx.lineTo(u(L + (c + 1) * cw2), u(T + (r + 1) * ch2)); }
+      if (rnd() < 0.55 && r < rows - 1){ ctx.moveTo(u(L + c * cw2), u(T + (r + 1) * ch2)); ctx.lineTo(u(L + (c + 1) * cw2), u(T + (r + 1) * ch2)); }
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(u(L + cw2 * 0.5), u(T + ch2 * 0.5), u(0.075), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#dc2626'; starPath(ctx, u(L + w - cw2 * 0.5), u(T + h - ch2 * 0.5), 5, u(0.11), u(0.05)); ctx.fill();
+  } else if (kind === 'dots'){
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(u(L), u(T), u(w), u(h));
+    const pts = [];
+    for (let i = 0; i < 12; i++) pts.push([L + 0.22 + rnd() * (w - 0.44), T + 0.22 + rnd() * (h - 0.44)]);
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(u(x), u(y)) : ctx.moveTo(u(x), u(y))); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = '700 ' + u(0.105) + 'px Arial, sans-serif'; ctx.textAlign = 'left';
+    pts.forEach(([x, y], i) => {
+      ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(u(x), u(y), u(0.028), 0, Math.PI * 2); ctx.fill();
+      ctx.fillText(String(i + 1), u(x + 0.045), u(y + 0.035));
+    });
+  } else if (kind === 'mandala'){
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(u(L), u(T), u(w), u(h));
+    ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(1, u(0.02));
+    const R = Math.min(w, h) * 0.44;
+    for (const rr2 of [1, 0.78, 0.55, 0.32]){ ctx.beginPath(); ctx.arc(0, 0, u(R * rr2), 0, Math.PI * 2); ctx.stroke(); }
+    for (let i = 0; i < 10; i++){
+      ctx.save(); ctx.rotate(i / 10 * Math.PI * 2);
+      ctx.beginPath(); ctx.ellipse(u(R * 0.66), 0, u(R * 0.17), u(R * 0.085), 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+  } else { /* outline — a coloring-page look */
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(u(L), u(T), u(w), u(h));
+    ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(1.2, u(0.03));
+    starPath(ctx, u(-w * 0.16), 0, 5, u(w * 0.24), u(w * 0.11)); ctx.stroke();
+    ctx.beginPath();
+    const hx = w * 0.22, hy = -h * 0.05, hs = w * 0.13;
+    ctx.moveTo(u(hx), u(hy + hs * 0.9));
+    ctx.bezierCurveTo(u(hx - hs * 1.5), u(hy), u(hx - hs * 0.7), u(hy - hs * 1.1), u(hx), u(hy - hs * 0.35));
+    ctx.bezierCurveTo(u(hx + hs * 0.7), u(hy - hs * 1.1), u(hx + hs * 1.5), u(hy), u(hx), u(hy + hs * 0.9));
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1;
+  rr(ctx, u(-w / 2), u(-h / 2), u(w), u(h), u(0.05)); ctx.stroke();
+  ctx.restore();
+}
 function readableOn(inkHex, bgHex){
   return Math.abs(hexLum(inkHex) - hexLum(bgHex)) >= 0.32 ? inkHex : (hexLum(bgHex) > 0.5 ? '#1f2937' : '#ffffff');
 }
@@ -547,11 +692,19 @@ function drawWrap(ctx, S, inp, calc, withGuides){
   if (inp.subtitle){
     const subText = inp.caps ? inp.subtitle.toUpperCase() : inp.subtitle;
     const sLines = wrapLines(ctx, subText, u(subSize), 600, inp.fontFamily, u(inp.plaque === 'oval' ? maxTextW * 0.80 : maxTextW));
+    if (fullPic){
+      /* Gemini front-cover rule: the promise line sits in a white pill banner */
+      ctx.font = '600 ' + u(subSize) + 'px ' + inp.fontFamily;
+      let widest = 0; for (const ln of sLines) widest = Math.max(widest, ctx.measureText(ln).width / S);
+      const pillW = Math.min(widest + 0.55, maxTextW + 0.3), pillH = (sLines.length - 1) * subSize * 1.25 + subSize + 0.34;
+      ctx.fillStyle = 'rgba(255,255,255,0.93)';
+      rr(ctx, u(cxF - pillW / 2), u(ty + 0.10 - subSize * 0.60), u(pillW), u(pillH), u(0.17)); ctx.fill();
+    }
     ty += 0.10;
     for (const line of sLines){
       ctx.font = '600 ' + u(subSize) + 'px ' + inp.fontFamily;
       ctx.textAlign = 'center';
-      ctx.fillStyle = inp.plaque === 'card' ? inp.design.ink : inp.design.sub;
+      ctx.fillStyle = fullPic ? '#26324a' : (inp.plaque === 'card' ? inp.design.ink : inp.design.sub);
       ctx.fillText(line, u(cxF), u(ty + subSize * 0.9));
       ty += subSize * 1.25;
     }
@@ -602,8 +755,96 @@ function drawWrap(ctx, S, inp, calc, withGuides){
     ctx.fillText(inp.author, u(cxF), u(BLEED + F.h - 0.42));
   }
 
-  /* back cover */
-  if (inp.blurb.trim()){
+  /* back cover — Gemini structure: cream panel with headline, description,
+     3 interior previews, feature checklist; then CTA + publisher below */
+  const richBack = !!(inp.backHeadline || inp.features.length);
+  if (richBack){
+    const pX = B.x + SAFE_INSET, pW = B.w - SAFE_INSET * 2, pY = BLEED + SAFE_INSET;
+    const pad = 0.32, cw = pW - pad * 2, cxB = pX + pW / 2;
+    /* measure first */
+    ctx.font = '900 ' + u(0.40) + 'px ' + inp.fontFamily;
+    const hLines = inp.backHeadline ? wrapLines(ctx, inp.backHeadline.toUpperCase(), u(0.40), 900, inp.fontFamily, u(cw)) : [];
+    const bSize = 0.205;
+    let dLines = [];
+    if (inp.blurb.trim()){
+      ctx.font = '400 ' + u(bSize) + 'px Georgia, serif';
+      for (const para of inp.blurb.split(/\n\s*\n/)) dLines.push(...wrapLines(ctx, para.replace(/\s+/g, ' ').trim(), u(bSize), 400, 'Georgia, serif', u(cw)));
+      dLines = dLines.slice(0, 5);
+    }
+    const cardW = (cw - 0.5) / 3, cardH = cardW * 0.72;
+    const featN = inp.features.length;
+    const contentH = 0.30
+      + (hLines.length ? hLines.length * 0.47 + 0.30 : 0)
+      + (dLines.length ? dLines.length * 0.295 + 0.16 : 0)
+      + (inp.previews.length ? cardH + 0.50 + 0.14 : 0)
+      + (featN ? 0.44 + featN * 0.30 + 0.16 : 0)
+      + 0.16;
+    const pH = Math.min(contentH, B.h * 0.80);
+    ctx.fillStyle = '#fffdf7';
+    rr(ctx, u(pX), u(pY), u(pW), u(pH), u(0.14)); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.10)'; ctx.lineWidth = 1; ctx.stroke();
+    let yy = pY + 0.30;
+    /* headline + 3 little stars */
+    if (hLines.length){
+      ctx.fillStyle = '#26324a'; ctx.textAlign = 'center'; ctx.font = '900 ' + u(0.40) + 'px ' + inp.fontFamily;
+      for (const ln of hLines){ ctx.fillText(ln, u(cxB), u(yy + 0.40)); yy += 0.47; }
+      ctx.fillStyle = '#f59e0b';
+      [-0.28, 0, 0.28].forEach(dx => { starPath(ctx, u(cxB + dx), u(yy + 0.13), 5, u(0.085), u(0.038)); ctx.fill(); });
+      yy += 0.30;
+    }
+    /* description */
+    if (dLines.length){
+      ctx.fillStyle = '#3f4756'; ctx.textAlign = 'left'; ctx.font = '400 ' + u(bSize) + 'px Georgia, serif';
+      for (const ln of dLines){ ctx.fillText(ln, u(pX + pad), u(yy + bSize)); yy += 0.295; }
+      yy += 0.16;
+    }
+    /* interior previews with labels */
+    if (inp.previews.length){
+      const rowY = yy + cardH / 2;
+      inp.previews.slice(0, 3).forEach(([kind, label], i) => {
+        const ccx = pX + pad + cardW / 2 + i * (cardW + 0.25);
+        drawPreviewCard(ctx, u, ccx, rowY, cardW, cardH, kind, [-0.045, 0, 0.045][i] || 0, frontImage, 31 + i * 17);
+        ctx.font = '800 ' + u(0.155) + 'px Arial, sans-serif';
+        const tw2 = ctx.measureText(label).width / S + 0.30;
+        ctx.fillStyle = '#1f2937';
+        rr(ctx, u(ccx - tw2 / 2), u(rowY + cardH / 2 + 0.075), u(tw2), u(0.30), u(0.15)); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(label, u(ccx), u(rowY + cardH / 2 + 0.075 + 0.155));
+        ctx.textBaseline = 'alphabetic';
+      });
+      yy += cardH + 0.50 + 0.14;
+    }
+    /* feature checklist box */
+    if (featN){
+      const boxH = 0.44 + featN * 0.30 + 0.16;
+      ctx.fillStyle = '#fdf3d8';
+      rr(ctx, u(pX + pad), u(yy), u(cw), u(boxH), u(0.10)); ctx.fill();
+      ctx.fillStyle = '#26324a'; ctx.textAlign = 'left'; ctx.font = '800 ' + u(0.225) + 'px Arial, sans-serif';
+      ctx.fillText("INSIDE YOU'LL FIND:", u(pX + pad + 0.22), u(yy + 0.335));
+      let fy = yy + 0.44;
+      for (const f of inp.features){
+        ctx.fillStyle = '#16a34a'; ctx.font = '900 ' + u(0.21) + 'px Arial, sans-serif';
+        ctx.fillText('✓', u(pX + pad + 0.22), u(fy + 0.21));
+        ctx.fillStyle = '#374151';
+        let fs = 0.205;
+        ctx.font = '600 ' + u(fs) + 'px Arial, sans-serif';
+        while (ctx.measureText(f).width > u(cw - 0.85) && fs > 0.15){ fs -= 0.01; ctx.font = '600 ' + u(fs) + 'px Arial, sans-serif'; }
+        ctx.fillText(f, u(pX + pad + 0.52), u(fy + 0.21));
+        fy += 0.30;
+      }
+      yy += boxH + 0.16;
+    }
+    /* CTA + publisher under the panel */
+    if (inp.cta){
+      ctx.fillStyle = backInk; ctx.textAlign = 'center'; ctx.font = '800 ' + u(0.245) + 'px ' + inp.fontFamily;
+      const cLines = wrapLines(ctx, inp.cta, u(0.245), 800, inp.fontFamily, u(pW - 0.2));
+      cLines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, u(cxB), u(pY + pH + 0.48 + i * 0.30)));
+    }
+    if (inp.publisher){
+      ctx.fillStyle = backInk; ctx.textAlign = 'center'; ctx.font = '600 ' + u(0.165) + 'px Arial, sans-serif';
+      ctx.fillText(inp.publisher, u(cxB), u(BLEED + B.h - 0.28));
+    }
+  } else if (inp.blurb.trim()){
     const bx = B.x + SAFE_INSET, bw = B.w - SAFE_INSET * 2;
     const bSize = 0.235;
     ctx.font = '400 ' + u(bSize) + 'px Georgia, serif';
@@ -793,6 +1034,10 @@ function applyStyle(){
   inkNameTouched = false; inkColorTouched = false;
   $('badgeText').value = st.badge || '';
   $('ribbonText').value = st.ribbonText || '';
+  const bf = BACK_FAMS[STYLE_FAM[$('style').value] || 'puzzle'];
+  $('backHeadline').value = bf.headline;
+  $('features').value = bf.features.join('\n');
+  $('ctaLine').value = bf.cta;
   stampTextFromStyle = st.stamp || '';
   $('deco').value = 'auto'; $('letterStyle').value = 'auto'; $('inkPick').value = 'auto';
   $('colorAny').value = st.a;
@@ -822,7 +1067,7 @@ $('frontImg').addEventListener('change', e => {
   img.onload = () => { frontImage = img; render(); };
   img.src = URL.createObjectURL(f);
 });
-['title','subtitle','author','blurb','pages','paper','badgeText','ribbonText','letterStyle','deco','inkPick','spineText','guides','barcodeBox','trimW','trimH']
+['title','subtitle','author','blurb','backHeadline','features','ctaLine','publisher','pages','paper','badgeText','ribbonText','letterStyle','deco','inkPick','spineText','guides','barcodeBox','trimW','trimH']
   .forEach(id => { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
 window.addEventListener('resize', render);
 const AI_SUFFIX = {
