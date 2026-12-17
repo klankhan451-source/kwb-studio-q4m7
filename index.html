@@ -52,7 +52,7 @@
     <input id="lock-code" type="text" placeholder="License code (KWB-XXXXXX)" autocomplete="off" style="text-transform:uppercase;margin-top:10px;">
     <div id="lock-msg" style="min-height:20px;font-size:13.5px;margin-top:10px;color:#fca5a5;"></div>
     <button id="lock-btn" style="width:100%;margin-top:6px;">Unlock</button>
-    <p style="color:#94a3b8;font-size:12.5px;margin-top:14px;line-height:1.5;">No code yet? Get KDP Wrap &amp; Bleed Studio on WarriorPlus.<br>Support: klankhan451@gmail.com</p>
+    <p style="color:#94a3b8;font-size:12.5px;margin-top:14px;line-height:1.5;">No code yet? Get KDP Wrap &amp; Bleed Studio on WarriorPlus.<br>Support: mdovkhan01@gmail.com</p>
   </div>
 </div>
 <div id="license-bar" style="display:none;background:#14532d;color:#dcfce7;font-size:13px;text-align:center;padding:7px 10px;">Licensed to <span id="license-name"></span> · <span id="license-code"></span> · You may sell the books you create with this tool</div>
@@ -1306,7 +1306,7 @@ $('aiBtn').addEventListener('click', async () => {
     const blob = await resp.blob();
     const img = new Image();
     img.onload = () => { frontImage = img; render(); msg.textContent = '✅ Your AI picture is on the cover! Not the one? Tap the button again for a new one.'; btn.disabled = false; btn.textContent = '✨ Make my picture with AI'; };
-    img.onerror = () => { throw new Error('image load'); };
+    img.onerror = () => { msg.textContent='⚠️ The picture maker is busy right now. Wait a moment and tap again — or pick a ready-made picture.'; btn.disabled=false; btn.textContent='✨ Make my picture with AI'; };
     img.src = URL.createObjectURL(blob);
   } catch(e) {
     msg.textContent = '⚠️ The picture maker is busy right now. Wait a moment and tap again — or pick a ready picture above.';
@@ -1372,5 +1372,4 @@ applyStyle();
   } catch(e) {}
 })();
 </script>
-</body>
-</html>
+<style>@media print{#support-bar{display:none!important}}</style><div id="support-bar" role="contentinfo" aria-label="Support" style="position:fixed;right:12px;bottom:12px;z-index:2147483647;background:#111827;color:#fff;font:600 13px/1.4 Arial,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.35);display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:calc(100vw - 24px)"><span>Support:</span><a href="mailto:mdovkhan01@gmail.com" style="color:#7dd3fc">mdovkhan01@gmail.com</a><span aria-hidden="true">·</span><a href="https://t.me/+ZN7rZTqNhyA0ODk1" target="_blank" rel="noopener" style="color:#7dd3fc">Telegram</a></div></body></html>
