@@ -60,7 +60,7 @@ function renameOptions(sel,map){if(!sel)return;
 for(var i=0;i<sel.options.length;i++){var o=sel.options[i];
 if(map[o.value])o.textContent=map[o.value];
 else if(map[o.textContent.trim()])o.textContent=map[o.textContent.trim()];}}
-function simpleWords(){
+function simpleWords(){if(document.body.__kwb9words)return;document.body.__kwb9words=1;
 renameOptions(el('kwb-cover-type'),{
 'paperback-wrap':'Paperback wrap (back + spine + front)',
 'single-front':'Front cover only (print, with bleed)',
