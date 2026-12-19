@@ -6,7 +6,7 @@
 function el(id){return document.getElementById(id)}
 function fmt(n){return (Math.round(n*1000)/1000).toFixed(3)}
 /* ---------- 5b license persistence: saved license opens at once ---------- */
-try{var ln=localStorage.getItem('kwb_name'),lc=localStorage.getItem('kwb_code');
+try{var ln=localStorage.getItem('kwb_license_name'),lc=localStorage.getItem('kwb_license_code');
 if(ln&&lc){var hideLock=function(){var lock=el('kwb-lock')||el('lock')||el('licenseLock');
 if(!lock){var all=document.querySelectorAll('div');for(var i=0;i<all.length;i++){if(all[i].textContent&&all[i].textContent.indexOf('Unlock the studio')>-1&&all[i].textContent.length<900){lock=all[i];break}}}
 if(lock)lock.style.display='none';};
