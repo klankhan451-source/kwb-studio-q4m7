@@ -122,6 +122,6 @@ s.textContent='html,body{overflow-x:hidden}canvas,img{max-width:100%;height:auto
 '#kwb-download,#kwb-download-pdf{width:100%;margin:4px 0}'+ 
 '#kwb9-extras button{flex:1 1 140px;min-height:48px}}';
 document.head.appendChild(s);}
-function init(){buildMore();oneDownloadArea();simpleWords();mobileCss();}
+var guardPhoto=null;function guard(){var input=el('frontImg');if(!input||input.__kwb9photo)return;input.__kwb9photo=1;input.addEventListener('change',function(){var f=input.files&&input.files[0];if(!f)return;var img=new Image();img.onload=function(){guardPhoto=img};img.src=URL.createObjectURL(f);});var style=el('style');if(style)style.addEventListener('change',function(){[80,400,1200].forEach(function(ms){setTimeout(function(){if(guardPhoto){try{frontImage=guardPhoto}catch(e){}var p=el('picPick');if(p)p.value='';if(typeof render==='function')render();}},ms)});});var pick=el('picPick');if(pick)pick.addEventListener('change',function(){if(pick.value)guardPhoto=null;});document.addEventListener('click',function(ev){if(ev.target&&ev.target.textContent&&ev.target.textContent.trim()==='Remove my photo')guardPhoto=null;});}function init(){buildMore();oneDownloadArea();simpleWords();mobileCss();guard();}
 init();setTimeout(init,700);setTimeout(init,1800);
 }catch(e){if(window.console)console.warn('styles-pack v9',e)}})();
