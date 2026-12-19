@@ -39,7 +39,7 @@ moveId('aiPrompt');moveId('aiBtn');moveId('aiMsg');
 moveCheck('spineText');moveCheck('guides');moveCheck('barcodeBox');
 var any=el('colorAny');if(any)move(any.closest?any.closest('.row')||any:any);}
 function oneDownloadArea(){
-var pdf=el('kwb-download-pdf'),pic=el('kwb-download');
+var pic=el('kwb-download')||byText('button','Download picture')||byText('button','Download PNG');var pdf=el('kwb-download-pdf')||byText('button','Download print PDF')||byText('button','Download PDF');if(pic&&!pic.id)pic.id='kwb-download';if(pdf&&!pdf.id)pdf.id='kwb-download-pdf';
 if(!pdf||el('kwb9-extras'))return;
 var head=document.createElement('div');
 head.style.cssText='font-weight:800;font-size:16px;margin:10px 0 6px';
