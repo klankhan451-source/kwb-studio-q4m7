@@ -14,7 +14,7 @@ for(var i=0;i<a.length;i++)if(a[i].textContent&&a[i].textContent.indexOf(txt)>-1
 function moveText(txt){var panel=document.querySelector('.panel.controls');if(!panel)return;
 var a=panel.querySelectorAll('label,p,div,span');
 for(var i=0;i<a.length;i++){var t=(a[i].textContent||'').trim();
-if(t.indexOf(txt)===0&&t.length<420&&!a[i].querySelector('select,button,input,canvas,textarea')){move(a[i]);return;}}}
+if(t.indexOf(txt)>-1&&t.length<420&&!a[i].querySelector('select,button,input,canvas,textarea')){move(a[i]);return;}}}
 function buildMore(){
 if(el('kwb9-more'))return;
 var gen=el('generateBtn');if(!gen)return;
@@ -30,7 +30,7 @@ move(byText('button','Set badge from page count'));
 move(byText('button','Quality check'));
 ['design','letterStyle','inkPick','deco','badgeText','ribbonText','blurb','backHeadline','features','ctaLine','publisher'].forEach(moveId);
 var ink=el('inkColor');if(ink)move(ink.closest&&ink.closest('.row2')?ink:ink);
-moveText('Free realistic photos');moveText('Copyright-safe');moveText('Search free photos for your cover');
+moveText('New: 42 realistic');moveText('Free realistic photos');moveText('Copyright-safe');moveText('Search free photos for your cover');
 var searchBtn=byText('button','Search free photos');
 if(searchBtn){var prev=searchBtn.previousElementSibling;
 if(prev&&(prev.tagName==='INPUT'||prev.querySelector&&prev.querySelector('input')))move(prev);
@@ -97,18 +97,18 @@ var map=[['Cover style','Step 3 - Pick a style'],
 ['Picture (front cover) — pick one','Step 3 - Picture for the front cover'],
 ['…or use your own picture','Or upload your own photo'],
 ['Book size','Book size (same as in KDP)'],
-['Paper','Paper (same as in KDP)'],
+
 ['GENERATE MY COVER','Make my cover'],
 ['Pick a style, type your words, download a print-ready cover. Exact KDP sizes, 300 DPI.',
 'Pick a style, type your words, download your cover. We work out the exact KDP size for you.'],
-['Pick a style, colors and words above, then press Generate — your cover appears beside here (below on phone).',
-'Tap Make my cover. Your cover shows beside here (below on a phone).']];
+['then press Generate','then tap Make my cover'],
+['below on phone','below on a phone']];
 var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[];
 while(walker.nextNode())nodes.push(walker.currentNode);
 nodes.forEach(function(n){if(!n.nodeValue)return;
 map.forEach(function(pair){if(n.nodeValue.indexOf(pair[0])>-1)
 n.nodeValue=n.nodeValue.split(pair[0]).join(pair[1]);});});
-var pages=el('pages');
+var paperSel=el('paper');if(paperSel){var ppl=paperSel.previousElementSibling;if(ppl&&ppl.tagName==='LABEL')ppl.textContent='Paper (same as in KDP)';}var pages=el('pages');
 if(pages){var pl=pages.previousElementSibling;
 if(pl&&pl.tagName==='LABEL')pl.textContent='How many pages?';}}
 function mobileCss(){
@@ -123,5 +123,5 @@ s.textContent='html,body{overflow-x:hidden}canvas,img{max-width:100%;height:auto
 '#kwb9-extras button{flex:1 1 140px;min-height:48px}}';
 document.head.appendChild(s);}
 var guardPhoto=null;function guard(){var input=el('frontImg');if(!input||input.__kwb9photo)return;input.__kwb9photo=1;input.addEventListener('change',function(){var f=input.files&&input.files[0];if(!f)return;var img=new Image();img.onload=function(){guardPhoto=img};img.src=URL.createObjectURL(f);});var style=el('style');if(style)style.addEventListener('change',function(){[80,400,1200].forEach(function(ms){setTimeout(function(){if(guardPhoto){try{frontImage=guardPhoto}catch(e){}var p=el('picPick');if(p)p.value='';if(typeof render==='function')render();}},ms)});});var pick=el('picPick');if(pick)pick.addEventListener('change',function(){if(pick.value)guardPhoto=null;});document.addEventListener('click',function(ev){if(ev.target&&ev.target.textContent&&ev.target.textContent.trim()==='Remove my photo')guardPhoto=null;});}function init(){buildMore();oneDownloadArea();simpleWords();mobileCss();guard();}
-init();setTimeout(init,700);setTimeout(init,1800);
+init();setTimeout(init,700);setTimeout(init,1800);setTimeout(init,3500);setTimeout(init,6000);
 }catch(e){if(window.console)console.warn('styles-pack v9',e)}})();
