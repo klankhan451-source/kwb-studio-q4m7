@@ -116,7 +116,7 @@ var t=ev.target&&ev.target.closest?ev.target.closest('#kwb-download,#kwb-downloa
 if(!t)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
 try{var r=build(coverType(),false);
 if(t.id==='kwb-download-pdf')savePdf(r);else saveBlob(r.canvas,r.name,r.jpg);}
-catch(e){if(window.console)console.warn('v8 download',e);}},true);
+catch(e){if(window.console)console.warn('v8 download',e);}showPreviewSoon();},true);
 /* ---------- 5c preview for every type ---------- */
 var previewTimer=null;
 function mainCanvas(){var cs=document.querySelectorAll('canvas'),best=null;
